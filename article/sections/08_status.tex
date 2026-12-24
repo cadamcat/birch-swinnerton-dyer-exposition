@@ -1,0 +1,50 @@
+\section{Verification record, caveats, and open problems}
+\label{sec:status}
+
+To separate what has been mechanically verified from what remains open or unrefereed, we record our exact build and axiom audit alongside the status on MathDB and the remaining mathematical questions.
+
+\subsection{Our verification of \code{birch-swinnerton-dyer-lean4} (v1.0.0)}
+
+The verification record in \code{docs/verification.md} of our release \code{birch-swinnerton-dyer-lean4} (v1.0.0)~\cite{xu-bsd-lean4} establishes the following facts on the combined tree (\code{openai/math} commit \code{25d68c07} + \code{BSDBridge/} + MathDB's frozen module \code{FtpEvalBench.ABirchSwinnertonDyer}, built with Lean~\code{v4.34.1} and Mathlib~\code{d13f23b7}). The two theorems whose axioms were printed are marked~\epProved; the other rows record build and file checks:
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.2cm} X@{}}
+\toprule
+\textbf{Check (\code{docs/verification.md} of~\cite{xu-bsd-lean4})} & \textbf{Observed result} \\
+\midrule
+\code{lake build Submission} (23 December 2026; 14,694 OpenAI modules, \code{BSDBridge}, \code{FtpEvalBench.ABirchSwinnertonDyer}, \code{Submission}) & Exit code \code{0} ($\approx 1\text{ h }45\text{ min}$ wall time on 18 threads; peak single-process memory $\approx 13\text{ GB}$ for \code{Submission.lean}, $2.9\text{ GB}$ max among OpenAI modules). \\
+\code{\#print axioms Submission.solution} & \code{[propext, Classical.choice, Quot.sound]} only (no \code{sorryAx}, no custom axioms) \epProved. \\
+\code{\#print axioms WeierstrassCurve.Affine.Rat.weakBSD} & \code{[propext, Classical.choice, Quot.sound]} only \epProved. \\
+Negative control: \code{\#print axioms Submission.solution} on MathDB's \code{Challenge.lean} (proved by \code{sorry}) & \code{[sorryAx]}. \\
+Byte comparison against \code{mathdb-lean/problems} at \code{a112aa39} (\code{problems/315850}) & Byte-identical copies of \code{ABirchSwinnertonDyer.lean} and \code{Challenge.lean}; module hash \code{2192dd78cbab14b0} matches MathDB's \code{target_hash}; tampered copy rejected by \code{scripts/verify.sh}. \\
+External kernel replay on our \code{Submission} build & \textbf{Not run by us.} Only Lean~v4.34.1's own kernel checked our build during \code{lake build Submission}. \\
+\bottomrule
+\end{tabularx}
+\caption{Verification record for release v1.0.0 of \code{birch-swinnerton-dyer-lean4}~\cite{xu-bsd-lean4}.}
+\label{tab:verification}
+\end{table}
+
+\paragraph{MathDB status and automatic checking.}
+MathDB~\#315850~\cite{mathdb-315850} does \emph{not} run automatic Lean verification for user submissions against \code{Problem.Target}; in addition, OpenAI's \code{RADCOM} subtree (6,384 modules) requires two \code{backward.*} compiler options configured in \code{lakefile.lean}, which MathDB's standard automated runner does not execute~\cite{xu-bsd-lean4}. Separately, MathDB's own status record for~\#315850 (verification recorded 20 December 2026 UTC) records the rank-equality problem as resolved following a moderator check of OpenAI's \code{WeierstrassCurve.Affine.Rat.weakBSD} at commit \code{25d68c07} (including a full source build, Comparator match, axiom audit, and an independent external kernel replay), while explicitly noting that its record does not imply a Clay Millennium Prize decision and leaves the refined formula outside scope. The record also cautions that independent coverage describes the claim as ``not yet broadly understood or accepted''~\cite{mathdb-315850}.
+
+\subsection{Caveats and boundaries of what is established}
+
+Four boundaries govern what a reader can conclude from these results~\epInterp:
+\begin{enumerate}
+  \item \textbf{Formal verification versus human mathematical understanding.} The Lean~4 kernel verification of \code{WeierstrassCurve.Affine.Rat.weakBSD} and \code{Submission.solution} certifies that, relative to Lean~v4.34.1's kernel, Mathlib~\code{d13f23b7}'s definitions of \code{WeierstrassCurve}, \code{E.LSeries}, \code{meromorphicOrderAt}, \code{Module.finrank}, and \code{AddCommGroup.freeRank}, and the three standard axioms \code{[propext, Classical.choice, Quot.sound]}, the formal theorems hold without \code{sorry} \epProved. It does \emph{not} by itself verify that the 896-page prose manuscript~\cite{openai-bsd} and its companion preprints~\cite{openai-rh-ec,openai-sha,openai-erh-dedekind,openai-atg,openai-sac} are free of prose gaps or match the Lean proof line for line. We know of no completed independent refereeing of the prose papers.
+  \item \textbf{Subtleties in the formal statements.} As Table~\ref{tab:correspondence} records, MathDB's \code{Problem.Weak ℚ} quantifies universally over meromorphic continuations without asserting existence (though our proof supplies existence via OpenAI's theorem) and assumes \code{[AddGroup.FG E.toAffine.Point]}, whereas OpenAI's \code{weakBSD} asserts that a meromorphic continuation exists, and its proof through \code{MainStatement} gives an entire one together with finite $\Z$-rank (\code{Module.rank ℤ E.Point = (a : Cardinal)}), without stating or proving Mordell--Weil finite generation \epStated.
+  \item \textbf{External kernel replay.} While Lean~v4.34.1 checked every declaration during our \code{lake build Submission}, we did not run an independent external kernel replay on our \code{birch-swinnerton-dyer-lean4} v1.0.0 build~\cite{xu-bsd-lean4}.
+  \item \textbf{Authorship and attribution.} The mathematical proof of Theorem~1.1, the companion results, and the 14,694-module Lean formalization of \code{WeierstrassCurve.Affine.Rat.weakBSD} are OpenAI's work~\cite{openai-bsd}. Our work consists of the 119-line bridge (\code{BSDBridge/}, whose 97-line lemma file uses Mathlib alone), \code{Submission.lean}, the self-contained build/verification wrapper in~\cite{xu-bsd-lean4}, and this exposition.
+\end{enumerate}
+
+\subsection{What remains open}
+
+Even taking the Lean-checked rank equality over $\Q$ as established, major parts of the broader Birch and Swinnerton-Dyer program remain open~\epInterp:
+\begin{itemize}
+  \item \textbf{The refined leading-coefficient formula~\eqref{eq:refined-bsd} for $\ran \ge 2$.} Determining $L^{(r)}(E,1)/r!$ in terms of $\#\Sha(E/\Q)$, $\Omega_E$, $\Reg(E/\Q)$, $\prod_{p\mid N} c_p$, and $\#E(\Q)_{\mathrm{tors}}$ is explicitly left open~\bsdsrc{Section~1, p.~1}{10-50} (OpenAI's earlier October 2026 preprint~\cite{openai-exact-low} addresses only $\Sel_{\ell^\infty}$-corank $\le 1$ \epPaper).
+  \item \textbf{Elliptic curves over general number fields.} Corollary~16.3 extends rank equality only to multiquadratic extensions of $\Q$ (by decomposing into quadratic twists over $\Q$); elliptic curves over general number fields $K$ (including non-abelian extensions and curves not defined over $\Q$) remain open.
+  \item \textbf{Higher-dimensional abelian varieties over number fields.} The rank conjecture and refined formula for general abelian varieties $A/K$ over number fields remain open (whereas OpenAI's companion December 2026 work~\cite{openai-tate-poschar} addresses the full BSD formula over global function fields~\epPaper).
+  \item \textbf{Effective bounds on heights of generators.} Although Corollary~16.9 gives a terminating algorithm to compute $E(\Q)$, its proof does not estimate the running time~\bsdsrc{Corollary~16.9, p.~892}{46207-46210}, and the manuscript gives no explicit height bound for independent generators in terms of the conductor $N$.
+\end{itemize}

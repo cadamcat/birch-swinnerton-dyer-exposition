@@ -1,0 +1,103 @@
+\section{Part~I: From rational points to central vanishing ($\ralg \le \ran$)}
+\label{sec:part1}
+
+Part~I of the manuscript (Chapters~2--7, pp.~13--505) proves Theorem~1.2: if $E(\Q)$ contains $\ralg > 0$ points independent modulo torsion, then $L(E,s)$ vanishes to order at least $\ralg$ at $s = 1$~\bsdsrc{Part~I, p.~13}{607-616} \epPaper. (The case $\ralg = 0$ is immediate from holomorphy of $L(E,s)$.) The strategy splits cleanly into an analytic expectation computation (Chapter~2) and an arithmetic height comparison (Chapters~3--7) that produces a uniform lower bound on the same prime-power score.
+
+\subsection{Velocity laws, matched intervals, and the layout score (Chapter~2)}
+
+Let $S$ be a finite set of primes containing $2$, $3$, and all primes of bad reduction for $E$, and let $\mathcal{P}$ be its complement. For each $p \in \mathcal{P}$, write $a_p = 2\sqrt{p}\cos\theta_p$ with $\theta_p \in [0,\pi]$, step $\ell_p = \log p$, lag $y = j\ell_p$, and weight $w_{p,j} = \ell_p p^{-j/2}$ ($j \ge 1$).
+
+\paragraph{Frobenius recurrence on velocities.}
+When a flag of subspaces is translated by rational points, the rate of change of its score at log-frequency $x = \log s$ is called its \emph{velocity}~\epPaper. A family of \emph{velocity laws}~\bsdsrc{Definition~2.3, p.~15}{720-733} assigns to each $p \in \mathcal{P}$ and coset $t + \ell_p\Z$ ($0 \le t < \ell_p$) a probability law on $\R^{\Z}$ whose coordinates $U_p(x)$ each have marginal law $\mathcal{N}(0,2)$ (Gaussian of mean~$0$ and variance~$2$) and satisfy almost surely the Frobenius recurrence
+\begin{equation}\label{eq:frob-rec}
+  U_p(x - \ell_p) + U_p(x + \ell_p) = 2\cos\theta_p\, U_p(x),
+\end{equation}
+whose iteration gives $U_p(x - j\ell_p) + U_p(x + j\ell_p) = 2\cos(j\theta_p)\, U_p(x)$. Crucially, no joint normality on a coset and no coupling between primes is assumed in Definition~2.3.
+
+\paragraph{Layouts and the supersingular copy.}
+By Elkies's theorem~\cite{elkies1987} \epClassical, every elliptic curve $E/\Q$ has arbitrarily large supersingular primes $P \in \mathcal{P}$ (for $P > 3$, supersingularity implies $a_P = 0$, hence $\cos\theta_P = 0$). For large $L$, choose $P \in \mathcal{P}$ with $\log P > 20L$ and $a_P = 0$, and form two intervals~\bsdsrc{Definition~2.5, p.~15}{739-751}:
+\[
+  I = [b_0, b_0 + L), \qquad I' = I - d, \qquad d = 2\log P.
+\]
+By~\eqref{eq:frob-rec} at $P$, $U_P(x - d) = -U_P(x)$ almost surely; this sign reversal between $I$ and its copy $I'$ is what later guarantees stability against competing global flags in Chapter~7. Subdivide $I$ into cells of length $\delta \in [1/20, 1/10]$ (with $L/\delta \in \Z$), split each cell into two \emph{slots} at an interior cut $\xi$, and translate the cells and cuts by $-d$ onto $I'$. With relative coordinate $z = (x - \xi) \bmod \delta \in [0,\delta)$, parameters $R = L^{1/200}$, $B = 10^4 R$, dyadic $\eta \in [\tfrac{1}{2}e^{-L^{1/20}}, e^{-L^{1/20}}]$, and per-cell $C \in [R, 2R]$, define the profiles~\bsdsrc{Definition~2.6, p.~16}{768-783}
+\[
+  f = \frac{2\delta e^{-z}}{L(1 - e^{-\delta})}, \qquad
+  b = B e^{z/2}, \qquad
+  c = C e^{z/2}, \qquad
+  g = f b
+\]
+on $I$, divide $f, g$ by $P$ on $I'$ (keeping $b, c$ unchanged), and extend by $0$ elsewhere. Then $\int_I f\,dx = 2$, while $f(x)e^x$, $g(x)e^{x/2}$, and $b(x)e^{-x/2}$ are constant on each slot, and the $1/P$ scaling on $I'$ matches $e^{d/2} = P$.
+
+Write $[v]_c = \max(-c, \min(c, v))$ for clipping at radius $c$, let $u \sim \mathrm{Unif}[-1,1]$ be an independent common jitter, and set $Y_p(x) = f(x)\bigl([U_p(x)]_{c(x)} + u\eta [U_p(x)]_{c(x)/\eta}\bigr)$. The \emph{score} of this layout is $Q = -X/2$, where~\bsdsrc{Definition~2.7, p.~16}{784-811}
+\begin{equation}\label{eq:score-X}
+  X = \sum_{\substack{p \in \mathcal{P}\setminus\{P\} \\ j \ge 1}} w_{p,j}
+      \int_{\R} \Bigl(g(x)g(x+y) + \mathbb{E}\bigl[Y_p(x)Y_p(x+y)\bigr]\Bigr)\,dx
+      - \left(\int_{\R} g(x)e^{x/2}\,dx\right)\!\left(\int_{\R} g(x)e^{-x/2}\,dx\right).
+\end{equation}
+The core arithmetic theorem of Part~I is a \emph{uniform} lower bound on $Q$~\bsdsrc{Theorem~2.8, p.~17}{818-826} \epPaper:
+\begin{theorem}[Uniform lower bound for the score, Theorem~2.8~\cite{openai-bsd}]
+  If $\ralg = \rank E(\Q) > 0$, there exist a finite exceptional set $S$ and velocity laws satisfying~\eqref{eq:frob-rec} (fixed before choosing any layout) such that
+  \[
+    \liminf_{L \to \infty} \inf_{\mathrm{layouts}} Q \ge \ralg,
+  \]
+  where the infimum runs over $P$, the origin $b_0$, the mesh $\delta$, the cuts $\xi$, the choices of $C$, and $\eta$.
+\end{theorem}
+
+\paragraph{Why the mean of $Q$ converges to $\ran$.}
+Because the velocity laws are fixed independently of the layout, any average $\mathbb{E}_{\mathrm{layout}}[Q]$ bounds $\inf_{\mathrm{layouts}} Q$ from above. Two subtle obstacles stand between~\eqref{eq:score-X} and the explicit formula~\eqref{eq:explicit-TL}~\epPaper:
+\begin{enumerate}
+  \item \textbf{Primes of nonzero trace ($a_p \neq 0$).} Since $p \ge 5$ and $|a_p| \le 2\sqrt{p} < p$, $a_p^2/p \notin \Z$, so $\theta_p/\pi$ is irrational. The directions $(\cos(n\theta_p), \sin(n\theta_p))$ are dense in the circle; knowing that every linear combination $U_p(x + n\ell_p) = A_0\cos(n\theta_p) + D_0\sin(n\theta_p)$ is $\mathcal{N}(0,2)$ forces $(A_0, D_0)$ to be jointly Gaussian with independent $\mathcal{N}(0,2)$ components~\bsdsrc{Lemma~2.10, pp.~17--18}{848-878}. Thus for any bounded odd functions $\psi, \phi$, $\mathbb{E}_p[\psi(U_p(x))\phi(U_p(x+j\ell_p))]$ equals the Gaussian correlation $C_{\psi,\phi}(j\theta_p)$.
+  \item \textbf{Primes of trace zero ($a_p = 0$).} Here $\theta_p = \pi/2$, so the recurrence gives the $4$-cycle $A_0, D_0, -A_0, -D_0, \dots$ and allows degenerate couplings such as $D_0 = A_0$ whose odd-lag products do not vanish pointwise. However, if the \emph{same} odd function $\psi$ is applied at both ends, shifting the origin by $\ell_p$ negates $\psi(A_0)\psi(D_0)$ to $-\psi(D_0)\psi(A_0)$. Choosing independent uniform bits $\epsilon_p \in \{0,1\}$ for all trace-zero primes $p \notin S \cup \{P\}$ with $\ell_p \le d + L$ and setting $b_0 = \sum_p \epsilon_p \ell_p$~\bsdsrc{Definition~2.12, p.~18}{886-900} cancels all odd-lag couplings simultaneously~\bsdsrc{Lemma~2.13, p.~18}{901-913}. To equalize the clipping functions at both ends of every lag, Chapter~2 fixes $C = R$ and averages independently over the interior cuts $\xi$ in each cell; pairs sharing a cut can occur only across $I'$ and $I$ with $|y - d| \le \delta$, contributing $O((B^2+1)/L)$~\bsdsrc{Proposition~2.16, pp.~19--20}{958-1004}.
+\end{enumerate}
+
+Finally, Section~2.5 invokes two analytic estimates from the companion elliptic-RH paper~\cite{openai-rh-ec}~\bsdsrc{Section~2.5, pp.~20--21}{1005-1050} \epPaper: the scalar sum cancels the subtracted exponential-moment product up to $O_S(L^{-1})$ (\cite[Lemma~11.13]{openai-rh-ec}), and the clipped Gaussian angular sum matches the unclipped Frobenius sum up to $O_{E,S}(L^{-1} + e^{-R^2/8})$ (\cite[Theorem~12.3, Corollary~12.5]{openai-rh-ec}), yielding
+\[
+  \mathbb{E}_{\mathrm{layout}}[Q]
+  = \ran(1 + P^{-1})^2(1 + \eta^2/3) + O_{E,S}\!\bigl((1+B^2)/L + e^{-R^2/8}\bigr)
+  = \ran + o(1).
+\]
+Combining this with Theorem~2.8 gives $\ralg \le \liminf \inf Q \le \liminf \mathbb{E}_{\mathrm{layout}}[Q] = \ran$, proving Theorem~1.2.
+
+\subsection{The row-versus-column height comparison (Chapter~3)}
+
+Theorem~2.8 is reduced in Chapter~3 to a single double-counting proposition on an array of real \emph{gains} $G_{ij}$, indexed by slots $i$ and translation rounds $1 \le j \le N$ (with dyadic $N \in [L^{3/200}, 2L^{3/200})$, $h_j = (j+2)/N$, and $A_\lambda = \frac{\lambda}{2}(e^{2/\lambda}-1)$ for an auxiliary integer $\lambda \ge 1$)~\bsdsrc{Proposition~3.1, pp.~21--22}{1071-1096} \epPaper. Setting $W_j = \sum_i \ell_i (fs)_i G_{ij}$, where $\ell_i = \int_i dx$ and $(fs)_i$ is the constant value of $f(x)e^x$ on slot $i$, Proposition~3.1 asserts simultaneously:
+\begin{align}
+  \sum_{j=1}^N W_j &\ge 2\ralg e^{-\ralg/\lambda} - O_{E,\lambda}(L^{-1/200}) &&\text{(row sum)}, \label{eq:row-bound}\\
+  N W_j &\le 2h_j \bigl(\ralg A_\lambda + Q + O_{E,\lambda}(L^{-2/25})\bigr) &&\text{(each column $j$)}. \label{eq:col-bound}
+\end{align}
+Since $2\sum_{j=1}^N h_j = N + 5$, summing~\eqref{eq:col-bound} and comparing with~\eqref{eq:row-bound} yields
+\[
+  Q \ge \frac{2N}{N+5}\ralg e^{-\ralg/\lambda} - \ralg A_\lambda - O_{E,\lambda}(L^{-1/200}).
+\]
+Taking $\inf_{\mathrm{layouts}}$, then $L \to \infty$ (so $N \to \infty$), and finally $\lambda \to \infty$ (so $A_\lambda \to 1$ and $e^{-\ralg/\lambda} \to 1$) recovers $Q \ge 2\ralg - \ralg = \ralg$~\bsdsrc{Proposition~3.1, pp.~21--22}{1071-1096}.
+
+Why do the exact prime-power weights $w_{p,k} = p^{-k/2}\log p$ emerge from the column bound~\eqref{eq:col-bound}? \epInterp{} On a slot $i$, choose normalized thickness $\varepsilon w_i$ with $w_i = 2g(s)\sqrt{s}/\alpha$ ($\alpha = L^{-1/10}$), offset radius $\varepsilon D_i$ with $D_i = b(s)/(N\sqrt{s})$, and activate each slot independently with probability $h_j \alpha$~\bsdsrc{Section~3.1.1, pp.~22--23}{1107-1168}. Two slots $i, i'$ whose frequencies satisfy $s' = p^k s$ share a common quotient whose length density is $\varepsilon^2 w_i w_{i'} (\log p / s')\,dx$~\bsdsrc{Lemma~3.87, p.~115}{5890-5910}. The key scaling identity is
+\[
+  \frac{\sqrt{s s'}}{s'} \log p = \frac{\log p}{p^{k/2}} = w_{p,k},
+\]
+while the correlation of the two velocities on the common quotient supplies the remaining $p^{-k/2} A(p^k) = 2\cos(k\theta_p)$~\bsdsrc{Section~1.3.2, pp.~6--8}{299-405}. Simultaneously, shifting the threshold on slot $i$ by a uniform offset of radius $\varepsilon D_i$ multiplies the gain $G_{ij}$ by $(h_j \alpha)(\varepsilon w_i \ell_i)/(2\varepsilon D_i) = h_j N \ell_i (fs)_i$, that is, $h_j N$ times the weight $\ell_i (fs)_i$ that $G_{ij}$ carries in $W_j$, so the column sum is $h_j N W_j$~\bsdsrc{Section~3.1.1, pp.~22--23}{1107-1174}.
+
+The remainder of Chapter~3 builds the arithmetic category in which sections can be restricted to all slots simultaneously~\epPaper: Sections~3.2--3.7 construct elliptic jet transfer matrices on torsion grids $E[d]$ with controlled archimedean and finite-place denominators~\bsdsrc{Section~3.2, p.~24}{1205-1228}, pass to a common number field of division points, control the prime~$2$ and Galois permutations, and assemble the \emph{simultaneous restriction theorem}~\bsdsrc{Theorem~3.85, p.~113}{5777-5813} together with the common-quotient length formula~\bsdsrc{Lemma~3.87, p.~115}{5890-5910}, building on the restriction constructions, flag calculus, and simultaneous optimization of~\cite{openai-sha}.
+
+\subsection{Canonical height, translated flags, and Sato--Tate local motion (Chapters~4--6)}
+
+With simultaneous restriction in place, Chapters~4--6 construct the translated flags whose gains populate the array $G_{ij}$~\epPaper:
+\begin{itemize}
+  \item \textbf{Translation by division points and flag calibration (Chapter~4).} Take an orthonormal basis $e_1, \dots, e_{\ralg}$ of $E(\Q) \otimes \R$ for the canonical height pairing $\langle \cdot, \cdot \rangle_{\hat{h}}$, approximate it by rational combinations of independent points $P_1, \dots, P_{\ralg}$, and pass to division points $y_i$ over a common number field~\bsdsrc{Chapter~4, p.~118}{6018-6060}. Using $\ralg$ commuting torsion markers $E[M]$ and a shear action of $\End(E[M])$, translation in direction $i$ acts by canonical-section theta multipliers $\sigma(p_i - b + jz_i)/\sigma(p_i - b)$ trivialized via the Poincar\'e line, with a Galois permutation $U$ compensating label changes under Frobenius. Theorem~4.16~\bsdsrc{Theorem~4.16, p.~125}{6410-6426} constructs a simultaneous family of translated flags on the restriction square, calibrated at a stationary level by Theorem~4.75~\bsdsrc{Theorem~4.75, p.~209}{10665-10680} so that squared flag displacements match the Gaussian quadratic form determined by the canonical height pairing.
+  \item \textbf{Common space of sections (Chapter~5).} Minimizing penalized height independently on separate frequency bands would destroy compatibility of joint laws across bands~\bsdsrc{Chapter~5, p.~299}{15316-15335}. Chapter~5 proves that summing the lengths of first-power prime crossings fixes the exact coefficient of height relative to squared distance, allowing a single family of cuts on the global section bundle to induce the minimizing flags across all remote bands simultaneously and completing the proof of Theorem~4.16.
+  \item \textbf{Local motion and auxiliary Sato--Tate primes (Chapter~6).} To turn unbounded Gaussian velocities into finite, bounded-degree flag operations on each slot, Chapter~6 invokes the Sato--Tate theorem~\cite{blght2011} (and its CM counterpart)~\epClassical{} to supply a positive density of auxiliary primes with arbitrarily small Frobenius angles $0 < \theta_p < \varepsilon$~\bsdsrc{Theorem~6.2, p.~354}{18138-18155}. Comparing translations at $s$ and $s/p^k$ for such small-angle primes builds a continuous one-parameter motion $P_z$ on each slot without restricting the angle at the fixed test primes where crossings are evaluated. Theorem~6.8~\bsdsrc{Theorem~6.8, pp.~356--357}{18278-18361} then constructs finite sector-graded flag operations acting on the $N$ main registers and one auxiliary \emph{storage} register, contracting aggregate RMS distance, bounding degree loss uniformly, realizing the clipped velocity labels on every slot, and reproducing the Frobenius-recurrence pair laws~\eqref{eq:frob-rec} on every prime-power common quotient.
+\end{itemize}
+
+\subsection{Interpolation, supersingular cancellation, and assembly (Chapter~7)}
+
+Chapter~7 proves Proposition~3.1 by combining four mechanisms~\epPaper:
+\begin{enumerate}
+  \item \textbf{The interpolation inequality (Theorem~7.12).} Pairing each slot cut with a mask on remote-prime quotients produces a corrected degree and balanced reference flags $R_i$. Theorem~7.12~\bsdsrc{Theorem~7.12, p.~432}{22229-22282} establishes that for any admissible test flags $F_i$ satisfying two stability hypotheses, the interpolation defect
+  \[
+    D = \lambda(x_a - y_a)/\varepsilon^2 - L + H_1 V_1 - C + O(J_0) + o(1)
+  \]
+  is \emph{nonnegative}. Here $L$ is the weighted decrease in penalized height across the column, $\lambda(x_a - y_a)/\varepsilon^2$ is the anchor height change from translating the global reference (giving $2\ralg A_\lambda h_j^2$ via Corollary~7.32~\bsdsrc{Corollary~7.32, p.~452}{23310-23325}), $H_1 V_1$ supplies the subtracted product of exponential moments of $g$, and $C$ aggregates the directed crossing savings on prime-power common quotients.
+  \item \textbf{Row bound via the terminal shear on storage (Lemma~7.13).} On a fixed slot $i$, summing Theorem~6.8 over all $N$ main registers plus the storage register ($j = 0$) bounds the total gain $\sum_{j=0}^N \widehat{G}_{ij}$ from below by a small error. On storage alone, applying the terminal shear $T = P_\varepsilon X_1$ increases the minimal penalized cost against the comparator by the canonical height of the translation, forcing an \emph{upper} bound $\widehat{G}_{i0} \le -\ralg e^{-\ralg/\lambda} \ell_i^{-1}\int_i s^{-1}\,dx + o(1)$~\bsdsrc{Lemma~7.13, p.~433}{22295-22312}. Subtracting $\widehat{G}_{i0}$ forces the $N$ main registers to save at least $+\ralg e^{-\ralg/\lambda} \int_i f\,dx$ after weighting by $\ell_i (fs)_i$; summing over $I$ (where $\int_I f\,dx = 2$) gives~\eqref{eq:row-bound}~\bsdsrc{Section~7.8.2, pp.~500--501}{25805-25900}.
+  \item \textbf{Stability via cancellation at the supersingular prime $P$.} To apply Theorem~7.12 to each column $j$, one must verify its second stability condition (Proposition~7.51~\bsdsrc{Proposition~7.51, p.~491}{25325-25351}): that the global center remains optimal when perturbed by the slot targets. Because $a_P = 0$, the target velocities at $s \in I$ and $s/P^2 \in I'$ satisfy $U_P(s/P^2) = -U_P(s)$, so the leading shifts on matched slots cancel identically in the weighted squared-distance identity $\omega_+ x^2 + \omega_- y^2 - \omega_+\omega_-(x-y)^2 = (\omega_+ x + \omega_- y)^2$~\bsdsrc{Section~7.8.3, pp.~501--502}{25887-25955}. Proposition~7.52~\bsdsrc{Proposition~7.52, p.~497}{25640-25670} then substitutes the ideal targets into the crossing term.
+  \item \textbf{Directed crossing areas and partner selection.} On a crossing $s' = p^k s$ with $p \notin S \cup \{P\}$, integrating over the uniform partner offset produces the directed area $M(u,v) = \int_0^v \min(u,z)\,dz$ above the diagonal of $[0,u]\times[0,v]$~\bsdsrc{Definition~7.54, pp.~502--503}{25962-25995}. Reversing the direction gives $M(v,u)$, and $M(u,v) + M(v,u) = uv$ recovers the full bilinear product $g_i g_{i'} + \mathbb{E}[Y_i Y_{i'}]$. Because Theorem~7.12 allows each active slot at most one active partner per prime, Section~7.8.4 discards $k \ge 3$ and pairs on $I'$, keeps both directions for first powers joining $I'$ to $I$ (where $\log p > L$ makes the partner unique), and prioritizes $s/p$ over $sp, sp^{\pm 2}$ on $I$, bounding the conflict loss by $O((hB)^2(L^{-1} + \alpha))$~\bsdsrc{Section~7.8.4, pp.~502--504}{25956-26076}. Substituting into $D \ge 0$ yields~\eqref{eq:col-bound}, completing Proposition~3.1 and Theorem~1.2~\bsdsrc{Section~7.8.5, pp.~504--505}{26077-26115}.
+\end{enumerate}

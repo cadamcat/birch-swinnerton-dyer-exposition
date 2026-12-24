@@ -1,0 +1,150 @@
+\section{Architecture of the Lean~4 formalization}
+\label{sec:lean-map}
+
+A distinctive feature of the December 2026 release is that OpenAI accompanied its 896-page manuscript with a complete Lean~4 proof of \code{WeierstrassCurve.Affine.Rat.weakBSD} in \code{openai/math} (commit \code{25d68c07}). Inspecting the actual Lean source tree reveals both how faithfully the main proof components map onto Lean modules and where the formalization's logical wiring differs structurally from the manuscript's exposition.
+
+\subsection{Module composition of the import cone}
+
+Our release \code{birch-swinnerton-dyer-lean4} (v1.0.0)~\cite{xu-bsd-lean4} preserves the exact transitive import cone of \code{OAI.NumberTheory.BSD.WeakBSD} unchanged (listed in \code{Verification/oai-modules.txt}), together with MathDB's frozen module, our \code{FormalConjecturesUtil.lean} shim, \code{BSDBridge/}, and \code{Submission.lean}. Direct enumeration of \code{Verification/oai-modules.txt} gives exactly \textbf{14,694 OpenAI modules} in the import cone, partitioned by top-level subtree as in Table~\ref{tab:cone-breakdown}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.0cm} r X@{}}
+\toprule
+\textbf{Lean subtree} & \textbf{Modules} & \textbf{Mathematical role in the formal proof} \\
+\midrule
+\code{OAI.NumberTheory.BSD.RADCOM} (+ submodules) & 6,384 & Part~II ($\ran \le \ralg$): restriction systems, Frobenius phases, wave energy, $4\ran$ Gram space, cocycle splitting, simultaneous translation, local returns, and point extraction (1 root module + 6,383 submodules). \\
+\code{OAI.NumberTheory.BSD} (Assembly, Statement, WeakBSD) & 3 & Internal \code{MainStatement}/\code{Lower}, two-sided assembly \code{of_bounds}, and public \code{WeierstrassCurve.Affine.Rat.weakBSD}. \\
+\code{OAI.NumberTheory.RankCircuits} & 4,691 & Modularity (\code{XL}, \code{LT}), arithmetic window tests, right-half-plane radial formulation (\code{HW.Radial}), and price/circuit infrastructure shared with Part~I. \\
+\code{OAI.NumberTheory.EllipticRank} & 2,125 & Part~I ($\ralg \le \ran$) and elliptic RH: \code{EllipticRank.arithmetic} and \code{EllipticRank.upper}. \\
+\code{OAI.NumberTheory.HeckeWeil} & 840 & Arithmetic-reduction (\code{AR}) flag calculus, angles, strike/barycenter machinery, and small-growth Mellin bounds. \\
+\code{OAI.NumberTheory.Transcendence} & 482 & Modularity Galois/Euler product foundations (\code{Modularity.GalEC.EulerProof}), class field theory, and mixed-Tate modular forms. \\
+\code{OAI.NumberTheory.ShaFiniteness} & 105 & Flag calculus (\code{Flags}), packing (\code{Thermal}), and supporting modules (\code{Green}, \code{Direct}, \code{Edge}, \code{Tensor}, \code{Adelic}), imported throughout \code{RADCOM}; \emph{not} finiteness of $\Sha$. \\
+\code{OAI.NumberTheory.ExtendedRiemannHypothesis} & 59 & Price envelopes, tensor rates, and class-field-theory $L$-function inputs entering via \code{RankCircuits}/\code{EllipticRank}. \\
+\code{OAI.\{Algebra, Geometry, Internal, LinearAlgebra, Logic\}} & 5 & Small shared foundational lemmas. \\
+\midrule
+\textbf{Total OpenAI import cone} & \textbf{14,694} & Plus 7 local files in~\cite{xu-bsd-lean4}: \code{Submission}, two in \code{BSDBridge}, two in \code{FtpEvalBench}, the shim, and \code{lakefile.lean}. \\
+\bottomrule
+\end{tabularx}
+\caption{Exact module breakdown of the import cone of \code{OAI.NumberTheory.BSD.WeakBSD} in \code{openai/math} \code{25d68c07}, counted from \code{Verification/oai-modules.txt} of~\cite{xu-bsd-lean4}.}
+\label{tab:cone-breakdown}
+\end{table}
+
+\subsection{Two structural differences between the manuscript and the Lean wiring}
+
+Reading the Lean proof spine directly uncovers two instructive architectural contrasts with the prose manuscript \epInterp:
+
+\paragraph{1. Part~I and the elliptic Riemann hypothesis are proved together via \code{HW.Radial}.}
+In the manuscript, Part~I imports the elliptic Riemann hypothesis from~\cite{openai-rh-ec} and deduces $\ralg \le \ran$ from the explicit formula. In Lean, \code{OAI/NumberTheory/RankCircuits/Arithmetic.lean} packages three statements together into \code{Arithmetic}~\epStated:
+
+\leanextract{openai/math: lean/OAI/NumberTheory/RankCircuits/Arithmetic.lean (lines 48--77)}{openai_arithmetic_props.lean}
+
+In \code{OAI/NumberTheory/RankCircuits/Analytic/HW/Radial.lean}, the single right-half-plane property \code{HW.Radial E} (holomorphic nonvanishing continuation to $\RePart(s) > 1$ together with the radial lower bound $x\RePart(L'(1+x)/L(1+x)) > c$ for all $c < r \le \mathrm{pointRank}(E)$ as $x \to 0^+$) immediately implies \emph{both} \code{HW.RankBound E} (by \code{Radial.rankBound}) \emph{and} \code{HW.EllipticRH E} (by \code{Radial.ellipticRH}: nonvanishing on $\RePart(s) > 1$ combined with the functional equation $\Lambda(2-s) = w\Lambda(s)$ and nonvanishing of $\Gamma(s)$ on $\RePart(s) > 0$ excludes all zeros off $\RePart(s) = 1$)~\epStated. The theorem \code{OAI.NumberTheory.EllipticRank.arithmetic} proves \code{Arithmetic} via \code{HW.arithmetic_of_window} without invoking modularity, and \code{OAI.NumberTheory.EllipticRank.upper} then combines \code{RankCircuits.LT.modularity.completion} with \code{EllipticRank.arithmetic} via \code{upper_of_arithmetic}~\epStated.
+
+\paragraph{2. Part~II in Lean (\code{BSD.RADCOM}) imports \code{EllipticRH} and finiteness of $\ran$ from \code{EllipticRank}.}
+Whereas Part~II of the manuscript is written independently of Part~I (both citing~\cite{openai-rh-ec}), in Lean \code{BSD.RADCOM.Join.Part15} imports \code{OAI.NumberTheory.EllipticRank.arithmetic} and passes it to \code{RADCOM.C09.Energy.provideAnalyticInput}, whose lemma \code{Elliptic.spectral} takes \code{EllipticRH E} as a hypothesis, to establish the spectral wave-energy input~\epStated. Likewise, \code{RADCOM.lower_of_short} (in \code{ShortBridge.lean}) takes \code{EllipticRank.Upper} to extract the finite natural number $a$ with \code{analyticOrderAt L 1 = (a : ℕ∞)} before calling \code{RADCOM.Spine.lowerShort} on a short integral Weierstrass model produced by \code{reduce_short}~\epStated. Finally, inspection of the import graph confirms the manuscript's remark on $\Sha$: although 105 files from \code{OAI.NumberTheory.ShaFiniteness} appear in the import cone, they supply structural tools and never the theorem that $\Sha$ is finite~\epStated. These tools are the flag calculus, the packing interface \code{ShaFiniteness.Thermal.Packing}, and supporting modules. They are imported directly by twelve \code{RADCOM} directories (\code{C02}--\code{C06}, \code{C11}, \code{C14}, \code{C15}, \code{EC}, \code{Join}, \code{MRP}, \code{ST}), the packing modules only by \code{C14} and \code{Join}. (We also note that \code{openai/math} contains sibling directories \code{OAI/NumberTheory/BSD/C02}--\code{C16} outside the \code{WeakBSD} import cone; \code{WeakBSD.lean} imports \code{BSD.RADCOM} directly.)
+
+\subsection{Map from manuscript steps to Lean~4 declarations}
+
+Table~\ref{tab:lean-map} maps every major mathematical stage of the proof, the Comparator target, and our MathDB bridge to concrete Lean~4 files and declarations. Two kinds of declaration must be told apart. Most stages of Part~II are declared as \emph{stage interfaces}, that is, as propositions (\code{class ... : Prop}) that state what a stage must deliver and prove nothing by themselves. Each is proved by a theorem of the corresponding name in the namespace \code{OAI.NumberTheory.BSD.RADCOM.Join}, in the files \code{OAI/NumberTheory/BSD/RADCOM/Join/PartNN.lean} (abbreviated \code{Join/PartNN} below). Theorems such as \code{Spine.lowerShort} and \code{C15.stage} take these interfaces as hypotheses, and \code{Join} supplies the proofs. We checked by script that every listed declaration name occurs in the listed file of the pinned trees; that check concerns names, not mathematical content.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}p{6.0cm}@{}}
+\toprule
+\textbf{Proof step / manuscript ref.} & \textbf{Lean file (in pinned tree)} & \textbf{Key declaration(s) \& role} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Proof step / manuscript ref.} & \textbf{Lean file (in pinned tree)} & \textbf{Key declaration(s) \& role} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Modularity \& entire completion (Sec.~1.1~\cite{wiles1995,bcdt2001}) &
+\code{OAI/NumberTheory/RankCircuits/LT/Coda.lean};\newline
+\code{OAI/NumberTheory/RankCircuits/XL/Modularity.lean} &
+\code{RankCircuits.LT.modularity}; \code{XL.Modularity.completion} (cusp form, Fricke sign, $\Lambda$ completion) \epStated. \\
+\addlinespace[2pt]
+Euler product = Mathlib \code{E.LSeries} (Sec.~1.1) &
+\code{OAI/NumberTheory/BSD/WeakBSD.lean};\newline
+\code{OAI/NumberTheory/RankCircuits/XL/Classic/Song.lean};\newline
+\code{OAI/NumberTheory/Transcendence/Modularity/GalEC/EulerProof.lean} &
+\code{BSD.atlas_coeff}, \code{BSD.lSeries_eq}; \code{Atlas.euler}; \code{EC.LFunction_eq} (matches Euler factors at all primes) \epStated. \\
+\addlinespace[2pt]
+Part~I + Elliptic RH via right-half-plane radial bound (Chs.~2--7;~\cite{openai-rh-ec}) &
+\code{OAI/NumberTheory/RankCircuits/Analytic/HW.lean};\newline
+\code{OAI/NumberTheory/RankCircuits/Analytic/HW/Radial.lean};\newline
+\code{OAI/NumberTheory/EllipticRank/Main.lean} &
+\code{HW.arithmetic_of_window}; \code{Radial.rankBound}, \code{Radial.ellipticRH}; \code{EllipticRank.arithmetic} (via \code{production}, \code{Down.finish}, \code{Down.activate}) \epStated. \\
+\addlinespace[2pt]
+Upper rank bound $\ralg \le \ran$ (Thm.~1.2) &
+\code{OAI/NumberTheory/EllipticRank.lean};\newline
+\code{OAI/NumberTheory/EllipticRank/UpperOfArithmetic.lean} &
+\code{EllipticRank.upper} via \code{upper_of_arithmetic} ($\exists!\,L$ entire, finite order $a$, \code{pointRank E ≤ a}) \epStated. \\
+\addlinespace[2pt]
+Part~II restriction system on $\{E, M\}$ \& Frobenius phases (\cite[Ch.~9]{openai-rh-ec}) &
+\code{OAI/NumberTheory/BSD/RADCOM/C04/Join/Construction.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/C06/Stage.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/C07/D/Stage.lean};\newline
+proofs: \code{Join/Part09}, \code{Part14}, \code{Part15} &
+Interfaces \code{C04.Construction}, \code{C06.Stage}, \code{C07.Stage} (simultaneous packets on $\{E, M\}$, phase group $G$, Haar law, traces), proved by \code{Join.C04.Construction}, \code{Join.C06.Stage}, \code{Join.C07.Stage} \epStated. \\
+\addlinespace[2pt]
+Wave energy $E(P,t_0) \approx \ran|q|^2$ \& volume room (Ch.~8, Thm.~8.21) &
+\code{OAI/NumberTheory/BSD/RADCOM/C09/Energy/Analytic.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/C09/Spine.lean};\newline
+proofs: \code{Join/Part15}, \code{Part16} &
+\code{C09.Energy.Elliptic.spectral}, \code{provideAnalyticInput} (elliptic RH as hypothesis, supplied in \code{Join.C09.Energy.AnalyticInput}); interface \code{C09.Spine}, proved by \code{Join.C09.Spine} \epStated. \\
+\addlinespace[2pt]
+Variations \& $4\ran$ Gram multiplicity space (Chs.~9--10, Thms.~9.6, 10.14) &
+\code{OAI/NumberTheory/BSD/RADCOM/C10/Spine.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/C11/Stage.lean};\newline
+proofs: \code{Join/Part17}, \code{Part20} &
+Interfaces \code{C10.Spine} (variation rig), \code{C11.Stage} (\code{CalBase} of dimension $4a$), proved by \code{Join.C10.Spine}, \code{Join.C11.Stage} \epStated. \\
+\addlinespace[2pt]
+Cocycle splitting \& Frobenius-aligned axes (Chs.~11--12, Thms.~11.16, 12.1, 12.6) &
+\code{OAI/NumberTheory/BSD/RADCOM/C12/Stage.lean};\newline
+proofs: \code{Join/Part20}, \code{Part21}, \code{Part24} &
+Interfaces \code{C12.Installer}, \code{C12.Stage} (calibrated aligned \code{Spectrum T D a}), proved by \code{Join.C12.Installer}, \code{Join.C12.Stage}; splitting theorem \code{Join.Split.Spine} \epStated. \\
+\addlinespace[2pt]
+Simultaneous matched-cone translation (Ch.~13, Thm.~13.6) &
+\code{OAI/NumberTheory/BSD/RADCOM/C13/Stage.lean};\newline
+proof: \code{Join/Part22} &
+Interface \code{C13.Stage} (\code{exists_mix}: mixed system \code{Mix T D n} with energy, transfer, translations), proved by \code{Join.C13.Stage} \epStated. \\
+\addlinespace[2pt]
+Flag packing, local returns at $p$, Frobenius comparison at $q$ (Ch.~14, Thms.~14.3, 14.26) &
+\code{OAI/NumberTheory/ShaFiniteness/Thermal/Interface.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/C14/SimultaneousReturns.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/C15/Support.lean};\newline
+proofs: \code{Join/Part23} &
+Interfaces \code{ShaFiniteness.Thermal.Packing}, \code{Mix.ReturnsThm}, \code{Mix.ComparisonThm}, proved by \code{Join.SF.Thermal.Packing}, \code{Join.Mix.ReturnsThm}, \code{Join.Mix.ComparisonThm} \epStated. \\
+\addlinespace[2pt]
+Dual jets, propagation, rationality, independence (Ch.~15, Thm.~15.1) &
+\code{OAI/NumberTheory/BSD/RADCOM/C15/Propagation.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/C15/Support.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/C15/Endpoint/Independence.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/C15/StageProof.lean};\newline
+proofs: \code{Join/Part23} &
+Interfaces \code{Mix.PropagationThm}, \code{Mix.SupportThm}, \code{Mix.Independence}, proved by the theorems of the same names in \code{Join.Mix}; theorem \code{C15.stage} (from these interfaces, extracts \code{Fin a → T.E.Point ℚ} linearly independent) \epStated. \\
+\addlinespace[2pt]
+Part~II spine \& short-model reduction (Thm.~1.3) &
+\code{OAI/NumberTheory/BSD/RADCOM/Hub/Spine.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/ShortBridge.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM/Join/Part24.lean} &
+\code{RADCOM.Spine.lowerShort} (from the stage interfaces); \code{reduce_short}, \code{independent_of_short}, \code{lower_of_short}; \code{Join.LowerShort}, \code{Join.Lower} \epStated. \\
+\addlinespace[2pt]
+Two-sided assembly \& OpenAI public theorem (Thm.~1.1) &
+\code{OAI/NumberTheory/BSD/Assembly.lean};\newline
+\code{OAI/NumberTheory/BSD/RADCOM.lean};\newline
+\code{OAI/NumberTheory/BSD/WeakBSD.lean} &
+\code{BSD.of_bounds}, \code{RADCOM.main} \epStated; \code{WeierstrassCurve.Affine.Rat.weakBSD} \epProved. \\
+\addlinespace[2pt]
+Our bridge to MathDB's frozen statement~\#315850 &
+\code{FtpEvalBench/ABirchSwinnertonDyer.lean};\newline
+\code{BSDBridge/Lemmas.lean}; \code{BSDBridge/WeakBSD.lean};\newline
+\code{Submission.lean} &
+\code{Problem.Target}; \code{BSDBridge.eventuallyEq_of_eqOn_halfPlane}, \code{freeRank_eq_finrank}, \code{order_eq_freeRank}, \code{weakBSD_forall} \epStated; \code{Submission.solution} \epProved. \\
+\caption{Map from major steps of the December 2026 proof and bridge to Lean~4 declarations: theorems, and stage interfaces with the theorems that prove them \epInterp.}
+\label{tab:lean-map}
+\end{longtable}
+}

@@ -1,0 +1,196 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[top=0.8in,bottom=0.8in,left=0.82in,right=0.82in]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{fvextra}
+\usepackage{newunicodechar}
+\usepackage{microtype}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!55!black,citecolor=teal!60!black,urlcolor=blue!55!black]{hyperref}
+
+% Fonts for XeLaTeX (STIX Two Text + DejaVu Sans Mono from TeX Live)
+\setmainfont{STIXTwoText-Regular.otf}[
+  BoldFont = STIXTwoText-Bold.otf,
+  ItalicFont = STIXTwoText-Italic.otf,
+  BoldItalicFont = STIXTwoText-BoldItalic.otf
+]
+\setmonofont{DejaVuSansMono.ttf}[
+  Scale=0.78,
+  BoldFont = DejaVuSansMono-Bold.ttf,
+  ItalicFont = DejaVuSansMono-Oblique.ttf
+]
+
+% Allow clean line wrapping of long Lean identifiers and paths at punctuation, preserving Unicode
+\ExplSyntaxOn
+\NewDocumentCommand{\code}{m}{%
+  \tl_set:Nn \l_tmpa_tl { #1 }
+  \regex_replace_all:nnN { _ } { \c{_}\c{allowbreak} } \l_tmpa_tl
+  \regex_replace_all:nnN { \. } { .\c{allowbreak} } \l_tmpa_tl
+  \regex_replace_all:nnN { / } { /\c{allowbreak} } \l_tmpa_tl
+  {\ttfamily\tl_use:N \l_tmpa_tl}
+}
+\ExplSyntaxOff
+\setlength{\emergencystretch}{1.8em}
+
+% Cyrillic Sha symbol via STIX Two Text
+\newcommand{\Sha}{\text{\normalfont Ш}}
+
+% Unicode character mappings for verbatim Lean 4 code blocks
+\newunicodechar{²}{\ensuremath{{}^2}}
+\newunicodechar{¹}{\ensuremath{{}^1}}
+\newunicodechar{Λ}{\ensuremath{\Lambda}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{ᶠ}{\ensuremath{{}^{\mathrm{f}}}}
+\newunicodechar{–}{--}
+\newunicodechar{⁻}{\ensuremath{{}^{-}}}
+\newunicodechar{₀}{\ensuremath{{}_0}}
+\newunicodechar{₂}{\ensuremath{{}_2}}
+\newunicodechar{ₚ}{\ensuremath{{}_p}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{∨}{\ensuremath{\vee}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{⊤}{\ensuremath{\top}}
+\newunicodechar{⟨}{\ensuremath{\langle}}
+\newunicodechar{⟩}{\ensuremath{\rangle}}
+\newunicodechar{⧸}{\ensuremath{/}}
+\newunicodechar{𝓝}{\ensuremath{\mathcal{N}}}
+
+% Citation macro for the December 19, 2026 manuscript
+\providecommand{\sourcepath}[1]{}
+\newcommand{\bsdsrc}[2]{\cite[#1]{openai-bsd}\sourcepath{On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026.txt:#2}}
+
+% Epistemic status labels (breakable inline tags to prevent margin overflow)
+\definecolor{epClassicBg}{HTML}{EEF3F8}
+\definecolor{epClassicFg}{HTML}{1D4E89}
+\definecolor{epPaperBg}{HTML}{FDF3E7}
+\definecolor{epPaperFg}{HTML}{9A4B00}
+\definecolor{epLeanBg}{HTML}{EAF6EE}
+\definecolor{epLeanFg}{HTML}{1B6B3A}
+\definecolor{epStatedBg}{HTML}{F3EFFA}
+\definecolor{epStatedFg}{HTML}{5B2C83}
+\definecolor{epInterpBg}{HTML}{F4F4F4}
+\definecolor{epInterpFg}{HTML}{4A4A4A}
+
+\newcommand{\eptag}[2]{{\textcolor{#1}{\footnotesize\textup{[}\textit{#2}\textup{]}}}}
+\newcommand{\epClassical}{\eptag{epClassicFg}{Classical}}
+\newcommand{\epPaper}{\eptag{epPaperFg}{Paper claim}}
+\newcommand{\epProved}{\eptag{epLeanFg}{Proved in Lean (built and axiom-checked)}}
+\newcommand{\epStated}{\eptag{epStatedFg}{Stated in the Lean source}}
+\newcommand{\epInterp}{\eptag{epInterpFg}{Interpretation}}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% Operator macros
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Reg}{Reg}
+\DeclareMathOperator{\Sel}{Sel}
+\DeclareMathOperator{\corank}{corank}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Gram}{Gram}
+\DeclareMathOperator{\covol}{covol}
+\DeclareMathOperator{\slope}{slope}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\ralg}{r_{\mathrm{alg}}}
+\newcommand{\ran}{r_{\mathrm{an}}}
+
+% Verbatim Lean display helper (loads extracted files from generated/)
+\definecolor{codeframe}{HTML}{D0D7DE}
+\newcommand{\leanextract}[2]{%
+  \par\smallskip
+  \noindent\begin{minipage}{\linewidth}
+  {\footnotesize\textbf{\code{#1}}}\par\vspace{-3pt}
+  \VerbatimInput[
+    fontsize=\scriptsize,
+    frame=single,
+    framesep=4pt,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    breakanywhere=false,
+    tabsize=2
+  ]{generated/#2}%
+  \end{minipage}\par\smallskip
+}
+
+\setlist[itemize]{itemsep=1.5pt,topsep=2.5pt,parsep=0.5pt}
+\setlist[enumerate]{itemsep=1.5pt,topsep=2.5pt,parsep=0.5pt}
+
+\title{%
+  \textbf{The Birch and Swinnerton-Dyer rank conjecture over $\mathbb{Q}$}\\[0.3em]
+  \large An exposition of OpenAI's December 2026 proof, its Lean~4 formalization, and the bridge to MathDB's frozen statement%
+}
+\author{Yao Xu}
+\date{Version 1.0, 24 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8em}
+
+\begin{abstract}
+\noindent On 19 December 2026, OpenAI released an 896-page manuscript claiming a proof of the rank part of the Birch and Swinnerton-Dyer conjecture for every elliptic curve $E/\mathbb{Q}$, together with a Lean~4 formalization establishing \code{WeierstrassCurve.Affine.Rat.weakBSD} in \code{openai/math} (commit \code{25d68c07}). On 23 December 2026, we released a self-contained Lean~4 bridge (\code{birch-swinnerton-dyer-lean4}, v1.0.0) connecting OpenAI's theorem to MathDB's frozen target statement \code{Problem.Target} for problem~\#315850. This exposition presents the mathematical problem, compares every prose and formal statement, walks through the architecture and key ideas of both halves of the December 2026 proof, maps those steps onto OpenAI's Lean~4 library, and records the verification status and open boundaries. Every claim is tagged with an explicit epistemic status distinguishing classical theorems, claims of the manuscript, kernel-checked Lean results, Lean source declarations, and interpretive commentary.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+{\small\tableofcontents}
+\medskip
+
+\input{sections/01_overview}
+\input{sections/02_problem}
+\input{sections/03_statements}
+\input{sections/04_proof_overview}
+\input{sections/05_part1}
+\input{sections/06_part2}
+\input{sections/07_lean_map}
+\input{sections/08_status}
+
+{\footnotesize
+\let\oldthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \oldthebibliography{#1}%
+  \setlength{\itemsep}{1.5pt}%
+  \setlength{\parskip}{0pt}%
+}
+\bibliographystyle{plain}
+\bibliography{refs}
+}
+
+\bigskip
+\noindent\textit{Prepared with the assistance of AI.}
+
+\end{document}

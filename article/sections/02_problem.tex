@@ -1,0 +1,116 @@
+\section{The problem and its classical landscape}
+\label{sec:problem}
+
+We now recall the standard number-theoretic formulation of the Birch and Swinnerton-Dyer conjecture over $\Q$, the distinction between the rank conjecture and the refined leading-coefficient formula, and the classical partial results that stood before December 2026. Every mathematical fact in this section is \epClassical{} unless explicitly marked otherwise.
+
+\subsection{Elliptic curves, the Mordell--Weil lattice, and algebraic rank}
+
+Let $E/\Q$ be an elliptic curve of conductor $N$, given by a global minimal Weierstrass equation
+\begin{equation}\label{eq:weierstrass}
+  E : y^2 + a_1 xy + a_3 y = x^3 + a_2 x^2 + a_4 x + a_6, \qquad a_i \in \Z,
+\end{equation}
+with nonzero minimal discriminant $\Delta \in \Z \setminus \{0\}$~\cite[Section~VIII.8]{silverman2009}. By the Mordell--Weil theorem~\cite{mordell1922,weil1929}, the abelian group $E(\Q)$ of rational points (with the point at infinity $O$ as identity) is finitely generated:
+\[
+  E(\Q) \cong E(\Q)_{\mathrm{tors}} \oplus \Z^{\ralg},
+\]
+where $E(\Q)_{\mathrm{tors}}$ is finite (and by Mazur's theorem has at most $16$ elements) and the nonnegative integer $\ralg = \rank E(\Q)$ is the \emph{algebraic rank} of $E$.
+
+A key geometric structure used centrally in the December 2026 proof is the canonical (N\'eron--Tate) height $\hat{h} : E(\overline{\Q}) \to \R_{\ge 0}$~\cite[Chapter~VIII]{silverman2009}. Starting from the naive logarithmic Weil height $h_x(P) = h(x(P))$ on the abscissa (with $h_x(O) = 0$), the canonical height is defined by
+\[
+  \hat{h}(P) = \frac{1}{2} \lim_{n \to \infty} \frac{h_x(nP)}{n^2},
+\]
+normalized as in~\cite[VIII.9.3]{silverman2009} and~\bsdsrc{Section~1.3.2, pp.~6--7}{299-330} (MathDB's statement instead uses $\lim_{n\to\infty} h(x(nP))/n^2 = 2\hat{h}(P)$~\cite{mathdb-315850}). It vanishes precisely on torsion points and defines a positive definite quadratic form on the $\ralg$-dimensional real vector space $E(\Q) \otimes_{\Z} \R$, with associated bilinear height pairing
+\[
+  \langle P, Q \rangle_{\hat{h}} = \frac{1}{2}\bigl(\hat{h}(P+Q) - \hat{h}(P) - \hat{h}(Q)\bigr).
+\]
+Thus $E(\Q)/E(\Q)_{\mathrm{tors}}$ embeds as a full-rank Euclidean lattice in $E(\Q) \otimes \R$. Given a basis $P_1, \dots, P_{\ralg}$ of $E(\Q)/E(\Q)_{\mathrm{tors}}$, the \emph{regulator} is
+\[
+  \Reg(E/\Q) = \det\bigl(\hat{h}(P_i+P_j) - \hat{h}(P_i) - \hat{h}(P_j)\bigr)_{1 \le i,j \le \ralg}
+  = 2^{\ralg} \det\bigl(\langle P_i, P_j \rangle_{\hat{h}}\bigr)_{1 \le i,j \le \ralg},
+\]
+with the empty determinant equal to $1$. The factor $2^{\ralg}$ makes this the regulator of MathDB's statement, which applies the pairing with the factor $\frac{1}{2}$ to $2\hat{h}$, and it is the normalization used in the refined formula~\eqref{eq:refined-bsd}.
+
+\subsection{The Hasse--Weil $L$-function and modularity}
+
+For every prime $p \nmid N$, the reduction $\tilde{E}/\F_p$ of the minimal model~\eqref{eq:weierstrass} is a smooth elliptic curve over $\F_p$, and the Frobenius trace is
+\[
+  a_p = p + 1 - \#\tilde{E}(\F_p).
+\]
+By Hasse's theorem~\cite{hasse1936}, $|a_p| \le 2\sqrt{p}$, so one may write $a_p = 2\sqrt{p}\cos\theta_p$ with a unique Frobenius angle $\theta_p \in [0,\pi]$. For primes $p \mid N$ of bad reduction, set $a_p = 1$, $-1$, or $0$ according as the minimal reduction $\tilde{E}/\F_p$ has split multiplicative, nonsplit multiplicative, or additive reduction. The \emph{Hasse--Weil $L$-function} of $E$ is given by the Euler product
+\begin{equation}\label{eq:lfunction}
+  L(E,s) = \prod_{p \mid N} \bigl(1 - a_p p^{-s}\bigr)^{-1}
+           \prod_{p \nmid N} \bigl(1 - a_p p^{-s} + p^{1-2s}\bigr)^{-1},
+  \qquad \RePart(s) > \frac{3}{2}.
+\end{equation}
+By Hasse's bound, the product and its expanded Dirichlet series $\sum_{n \ge 1} a_n n^{-s}$ converge absolutely and define a nonvanishing holomorphic function on the half-plane $\RePart(s) > 3/2$.
+
+Hasse conjectured that $L(E,s)$ continues holomorphically to $\C$ and satisfies a functional equation relating $s$ and $2-s$. Deuring proved this for curves with complex multiplication, and the general case over $\Q$ follows from the \emph{modularity theorem}: proved for semistable curves by Wiles~\cite{wiles1995} together with Taylor--Wiles~\cite{taylor-wiles1995}, and for all elliptic curves over $\Q$ by Breuil, Conrad, Diamond, and Taylor~\cite{bcdt2001}. Modularity identifies $L(E,s)$ with the $L$-function $L(f,s)$ of a normalized cuspidal newform $f \in S_2(\Gamma_0(N))$. Consequently, the completed $L$-function
+\begin{equation}\label{eq:completed-L}
+  \Lambda(E,s) = \left(\frac{\sqrt{N}}{2\pi}\right)^s \Gamma(s) L(E,s)
+\end{equation}
+extends to an entire function on $\C$ satisfying the functional equation
+\[
+  \Lambda(E,s) = \epsilon \Lambda(E, 2-s), \qquad \epsilon \in \{+1,-1\}.
+\]
+In particular, $L(E,s)$ itself is entire, and its \emph{analytic rank}
+\[
+  \ran(E) = \ord_{s=1} L(E,s) \in \Z_{\ge 0}
+\]
+is well defined and finite (since $L(E,s) \neq 0$ for $\RePart(s) > 3/2$). Because the completion factor $(\sqrt{N}/(2\pi))^s\Gamma(s)$ and every individual Euler factor are holomorphic and nonzero at $s = 1$, omitting any finite set of primes (as Wiles does in~\cite{wiles2006}) leaves $\ord_{s=1} L(E,s)$ unchanged~\bsdsrc{Section~1.1, p.~2}{63-75}.
+
+\subsection{The rank conjecture versus the refined formula}
+
+Write the Taylor expansion of $L(E,s)$ around the central point $s = 1$ as
+\[
+  L(E,s) = \sum_{j \ge 0} c_j (s-1)^j.
+\]
+Two conjectures of markedly different strength are attached to the names of Birch and Swinnerton-Dyer~\cite{bsd1963,bsd1965,tate1974,wiles2006}:
+
+\begin{enumerate}
+  \item \textbf{The rank conjecture (weak BSD).} For every elliptic curve $E/\Q$,
+  \[
+    \rank E(\Q) = \ord_{s=1} L(E,s),
+  \]
+  i.e., $c_j = 0$ for $0 \le j < \ralg$ and $c_{\ralg} \neq 0$. This is Wiles's official Clay Millennium Prize statement~\cite[p.~2]{wiles2006} and the prose target of MathDB~\#315850~\cite{mathdb-315850}.
+  \item \textbf{The refined (strong) BSD formula.} In addition to rank equality, the Tate--Shafarevich group
+  \[
+    \Sha(E/\Q) = \ker\!\left(H^1(\Q, E) \longrightarrow \prod_v H^1(\Q_v, E)\right)
+  \]
+  is finite, and the leading Taylor coefficient at $s = 1$ is given by
+  \begin{equation}\label{eq:refined-bsd}
+    \lim_{s \to 1} \frac{L(E,s)}{(s-1)^{\ralg}}
+    = \frac{\#\Sha(E/\Q) \cdot \Omega_E \cdot \Reg(E/\Q) \cdot \prod_{p \mid N} c_p}{\bigl(\#E(\Q)_{\mathrm{tors}}\bigr)^2},
+  \end{equation}
+  where $\Omega_E = \int_{E(\R)} |\omega|$ is the real period of the minimal invariant differential $\omega = dx/(2y+a_1 x+a_3)$ and $c_p = [E(\Q_p) : E_0(\Q_p)]$ is the Tamagawa number at $p$ (with $E_0(\Q_p)$ the subgroup of points with nonsingular reduction).
+\end{enumerate}
+
+\noindent\textbf{Scope boundary.} The December 2026 manuscript~\cite{openai-bsd} proves \emph{only} the rank equality $\ralg = \ran$ \epPaper, and the Lean theorem \code{weakBSD} likewise addresses only that equality \epProved. (OpenAI's Lean release also covers, by its own scope note \code{lean/docs/386.md}, the elliptic Riemann hypothesis over $\Q$, finiteness of $\Sha$ for abelian varieties over number fields, and the full BSD formula over global function fields \epStated. Of these, only the elliptic Riemann hypothesis lies in the import closure of \code{weakBSD}; we did not build the others.) The refined leading-coefficient formula~\eqref{eq:refined-bsd} remains open in general (especially for $\ran \ge 2$), even though a companion December 2026 preprint~\cite{openai-sha} claims finiteness of $\Sha(A/K)$ for abelian varieties over number fields \epPaper{} and an earlier October 2026 preprint~\cite{openai-exact-low} treats the exact formula when the $\ell^\infty$-Selmer corank is at most~$1$ \epPaper.
+
+\subsection{Classical results prior to December 2026}
+
+Before December 2026, progress on BSD over $\Q$ clustered into four major strands, summarized in Table~\ref{tab:classical-history} (all entries \epClassical{} unless noted):
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.9cm} X@{}}
+\toprule
+\textbf{Result / Authors} & \textbf{Scope} & \textbf{Main conclusion} \\
+\midrule
+Birch--Swinnerton-Dyer (1963--65)~\cite{bsd1963,bsd1965}; Tate (1966, 1974)~\cite{tate1966,tate1974} & Conjectural / function fields & Formulated rank conjecture from $\prod_{p\le X}\#\tilde{E}(\F_p)/p \sim C(\log X)^r$ and refined formula~\eqref{eq:refined-bsd}; geometric analogue for elliptic surfaces. \\
+Coates--Wiles (1977)~\cite{coates-wiles1977}; Rubin (1987)~\cite{rubin1987} & CM curves, $\ran = 0$ & $L(E,1) \neq 0 \implies E(\Q)$ finite; Rubin proved finiteness of $\Sha(E/\Q)$ and $p$-part results in the CM case. \\
+Tunnell (1983)~\cite{tunnell1983}; Waldspurger (1981)~\cite{waldspurger1981} & $E_n: y^2 = x^3 - n^2x$ & Finite quadratic-form criterion $R_8 = 2R_{32}$ equivalent to $L(E_n,1) = 0$; necessary for $n$ congruent, sufficient under weak BSD. \\
+Goldfeld (1982)~\cite{goldfeld1982}; Sheth (2025)~\cite{sheth2025}; Mestre (1982)~\cite{mestre1982}; Bober (2013)~\cite{bober2013} & Explicit-formula asymptotics & Original BSD product asymptotic implies both $\ran = \ralg$ and elliptic RH~\cite{goldfeld1982}; conversely, assuming both, the asymptotic holds outside a set of finite logarithmic measure~\cite{sheth2025}. Weighted prime-power sums recover $\ran$ under elliptic RH~\cite{mestre1982,bober2013}. \\
+Gross--Zagier (1986)~\cite{gross-zagier1986}; Kolyvagin (1989--90)~\cite{kolyvagin1989,kolyvagin1990} & All $E/\Q$ with $\ran \le 1$ & With modularity~\cite{wiles1995,bcdt2001} and quadratic-twist nonvanishing~\cite{bfh1990,murty-murty1991,friedberg-hoffstein1995}, proves $\ralg = \ran$ and $\#\Sha(E/\Q) < \infty$ whenever $\ran \le 1$. \\
+Kato (2004)~\cite{kato2004}; Skinner--Urban (2014)~\cite{skinner-urban2014}; Jetchev--Skinner--Wan (2017)~\cite{jsw2017} & Iwasawa theory, $\ran \le 1$ & Euler system bounds on Selmer groups; $\mathrm{GL}_2$ Iwasawa main conjecture yielding $p$-part of~\eqref{eq:refined-bsd} for many primes when $\ran \le 1$. \\
+W.~Zhang (2014)~\cite{zhang2014}; Skinner (2020)~\cite{skinner2020} & Converse theorems & Both deduce $\ran = 1$ from $\ralg = 1$ and finite $\Sha$, under different local and Galois hypotheses; Zhang also deduces it from $\ell^\infty$-Selmer corank~$1$ under further such hypotheses. \\
+T.~\& V.~Dokchitser (2011)~\cite{dokchitser2011} & Parity conjecture & $\ralg \equiv \ran \pmod{2}$ assuming finiteness of $\Sha(E/\Q(E[2]))[2^\infty]$ and $[3^\infty]$. \\
+Bhargava--Shankar (2015)~\cite{bhargava-shankar2015a,bhargava-shankar2015b} & All $E/\Q$ by naive height & Average algebraic rank bounded (via $2$- and $3$-Selmer groups); positive proportion of curves have $\ralg = 0$. \\
+Bhargava--Skinner--Zhang (2014)~\cite{bsz2014} & All $E/\Q$ by naive height & More than $66\%$ of elliptic curves over $\Q$ satisfy $\ralg = \ran$ (all with $\ran \le 1$). \\
+\bottomrule
+\end{tabularx}
+\caption{Selected classical milestones on the Birch and Swinnerton-Dyer conjecture over $\Q$ prior to December 2026 \epClassical.}
+\label{tab:classical-history}
+\end{table}
+
+Why did the classical toolkit stall at $\ran \ge 2$? \epInterp{} Heegner points live on modular curves $X_0(N)$ and detect only the \emph{first} derivative $L'(E/K, 1) = L'(E,1)L(E^\chi,1) + L(E,1)L'(E^\chi,1)$ over an imaginary quadratic field $K$. When $\ran(E) \ge 2$, both $L(E,1)$ and $L'(E,1)$ vanish, forcing $L'(E/K,1) = 0$ for every quadratic twist $E^\chi$~\bsdsrc{Section~1.2, pp.~2--3}{90-119}. No general supply of algebraic cycles or Euler systems was known to produce $r \ge 2$ independent rational points from a higher-order central zero, nor even to prove $r_{\mathrm{alg}} \le r_{\mathrm{an}}$ unconditionally when $\ralg \ge 3$. (For $\ralg \le 2$ this inequality already followed from the results for $\ran \le 1$.)

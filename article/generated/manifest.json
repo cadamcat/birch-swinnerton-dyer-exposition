@@ -1,0 +1,90 @@
+[
+  {
+    "out_name": "openai_weakbsd_stmt.lean",
+    "tree": "openai",
+    "rel_path": "ComparatorChallenges/BSD.lean",
+    "start_line": 28,
+    "end_line": 60,
+    "lines": 33
+  },
+  {
+    "out_name": "openai_weakbsd_proof.lean",
+    "tree": "openai",
+    "rel_path": "OAI/NumberTheory/BSD/WeakBSD.lean",
+    "start_line": 94,
+    "end_line": 105,
+    "lines": 12
+  },
+  {
+    "out_name": "openai_bsd_statement.lean",
+    "tree": "openai",
+    "rel_path": "OAI/NumberTheory/BSD/Statement.lean",
+    "start_line": 16,
+    "end_line": 30,
+    "lines": 15
+  },
+  {
+    "out_name": "openai_ellipticrank_stmt.lean",
+    "tree": "openai",
+    "rel_path": "OAI/NumberTheory/EllipticRank/Statement.lean",
+    "start_line": 34,
+    "end_line": 46,
+    "lines": 13
+  },
+  {
+    "out_name": "openai_arithmetic_props.lean",
+    "tree": "openai",
+    "rel_path": "OAI/NumberTheory/RankCircuits/Arithmetic.lean",
+    "start_line": 48,
+    "end_line": 77,
+    "lines": 30
+  },
+  {
+    "out_name": "mathdb_target.lean",
+    "tree": "bridge",
+    "rel_path": "FtpEvalBench/ABirchSwinnertonDyer.lean",
+    "start_line": 47,
+    "end_line": 63,
+    "lines": 17
+  },
+  {
+    "out_name": "mathdb_challenge.lean",
+    "tree": "bridge",
+    "rel_path": "FtpEvalBench/ABirchSwinnertonDyer/Challenge.lean",
+    "start_line": 14,
+    "end_line": 18,
+    "lines": 5
+  },
+  {
+    "out_name": "bridge_order_eq_freerank.lean",
+    "tree": "bridge",
+    "rel_path": "BSDBridge/Lemmas.lean",
+    "start_line": 79,
+    "end_line": 96,
+    "lines": 18
+  },
+  {
+    "out_name": "bridge_meromorphic_unique.lean",
+    "tree": "bridge",
+    "rel_path": "BSDBridge/Lemmas.lean",
+    "start_line": 22,
+    "end_line": 36,
+    "lines": 15
+  },
+  {
+    "out_name": "bridge_weakbsd.lean",
+    "tree": "bridge",
+    "rel_path": "BSDBridge/WeakBSD.lean",
+    "start_line": 17,
+    "end_line": 21,
+    "lines": 5
+  },
+  {
+    "out_name": "bridge_submission.lean",
+    "tree": "bridge",
+    "rel_path": "Submission.lean",
+    "start_line": 9,
+    "end_line": 16,
+    "lines": 8
+  }
+]
