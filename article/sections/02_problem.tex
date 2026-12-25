@@ -1,7 +1,7 @@
 \section{The problem and its classical landscape}
 \label{sec:problem}
 
-We now recall the standard number-theoretic formulation of the Birch and Swinnerton-Dyer conjecture over $\Q$, the distinction between the rank conjecture and the refined leading-coefficient formula, and the classical partial results that stood before December 2026. Every mathematical fact in this section is \epClassical{} unless explicitly marked otherwise.
+We now recall the standard number-theoretic formulation of the Birch and Swinnerton-Dyer conjecture over $\Q$, the distinction between the rank conjecture and the refined leading-coefficient formula, and the partial results that stood before December 2026.
 
 \subsection{Elliptic curves, the Mordell--Weil lattice, and algebraic rank}
 
@@ -19,7 +19,7 @@ A key geometric structure used centrally in the December 2026 proof is the canon
 \[
   \hat{h}(P) = \frac{1}{2} \lim_{n \to \infty} \frac{h_x(nP)}{n^2},
 \]
-normalized as in~\cite[VIII.9.3]{silverman2009} and~\bsdsrc{Section~1.3.2, pp.~6--7}{299-330} (MathDB's statement instead uses $\lim_{n\to\infty} h(x(nP))/n^2 = 2\hat{h}(P)$~\cite{mathdb-315850}). It vanishes precisely on torsion points and defines a positive definite quadratic form on the $\ralg$-dimensional real vector space $E(\Q) \otimes_{\Z} \R$, with associated bilinear height pairing
+with the normalization of~\cite[VIII.9.3]{silverman2009} and of the manuscript~\bsdsrc{Section~1.3.2, pp.~6--7}{299-330} (MathDB's statement instead uses $\lim_{n\to\infty} h(x(nP))/n^2 = 2\hat{h}(P)$~\cite{mathdb-315850}). It vanishes precisely on torsion points and defines a positive definite quadratic form on the $\ralg$-dimensional real vector space $E(\Q) \otimes_{\Z} \R$, with associated bilinear height pairing
 \[
   \langle P, Q \rangle_{\hat{h}} = \frac{1}{2}\bigl(\hat{h}(P+Q) - \hat{h}(P) - \hat{h}(Q)\bigr).
 \]
@@ -84,11 +84,9 @@ Two conjectures of markedly different strength are attached to the names of Birc
   where $\Omega_E = \int_{E(\R)} |\omega|$ is the real period of the minimal invariant differential $\omega = dx/(2y+a_1 x+a_3)$ and $c_p = [E(\Q_p) : E_0(\Q_p)]$ is the Tamagawa number at $p$ (with $E_0(\Q_p)$ the subgroup of points with nonsingular reduction).
 \end{enumerate}
 
-\noindent\textbf{Scope boundary.} The December 2026 manuscript~\cite{openai-bsd} proves \emph{only} the rank equality $\ralg = \ran$ \epPaper, and the Lean theorem \code{weakBSD} likewise addresses only that equality \epProved. (OpenAI's Lean release also covers, by its own scope note \code{lean/docs/386.md}, the elliptic Riemann hypothesis over $\Q$, finiteness of $\Sha$ for abelian varieties over number fields, and the full BSD formula over global function fields \epStated. Of these, only the elliptic Riemann hypothesis lies in the import closure of \code{weakBSD}; we did not build the others.) The refined leading-coefficient formula~\eqref{eq:refined-bsd} remains open in general (especially for $\ran \ge 2$), even though a companion December 2026 preprint~\cite{openai-sha} claims finiteness of $\Sha(A/K)$ for abelian varieties over number fields \epPaper{} and an earlier October 2026 preprint~\cite{openai-exact-low} treats the exact formula when the $\ell^\infty$-Selmer corank is at most~$1$ \epPaper.
-
 \subsection{Classical results prior to December 2026}
 
-Before December 2026, progress on BSD over $\Q$ clustered into four major strands, summarized in Table~\ref{tab:classical-history} (all entries \epClassical{} unless noted):
+Before December 2026, progress on BSD over $\Q$ clustered into four major strands, summarized in Table~\ref{tab:classical-history}:
 
 \begin{table}[htbp]
 \centering
@@ -109,8 +107,13 @@ Bhargava--Shankar (2015)~\cite{bhargava-shankar2015a,bhargava-shankar2015b} & Al
 Bhargava--Skinner--Zhang (2014)~\cite{bsz2014} & All $E/\Q$ by naive height & More than $66\%$ of elliptic curves over $\Q$ satisfy $\ralg = \ran$ (all with $\ran \le 1$). \\
 \bottomrule
 \end{tabularx}
-\caption{Selected classical milestones on the Birch and Swinnerton-Dyer conjecture over $\Q$ prior to December 2026 \epClassical.}
+\caption{Selected classical milestones on the Birch and Swinnerton-Dyer conjecture over $\Q$ prior to December 2026.}
 \label{tab:classical-history}
 \end{table}
 
-Why did the classical toolkit stall at $\ran \ge 2$? \epInterp{} Heegner points live on modular curves $X_0(N)$ and detect only the \emph{first} derivative $L'(E/K, 1) = L'(E,1)L(E^\chi,1) + L(E,1)L'(E^\chi,1)$ over an imaginary quadratic field $K$. When $\ran(E) \ge 2$, both $L(E,1)$ and $L'(E,1)$ vanish, forcing $L'(E/K,1) = 0$ for every quadratic twist $E^\chi$~\bsdsrc{Section~1.2, pp.~2--3}{90-119}. No general supply of algebraic cycles or Euler systems was known to produce $r \ge 2$ independent rational points from a higher-order central zero, nor even to prove $r_{\mathrm{alg}} \le r_{\mathrm{an}}$ unconditionally when $\ralg \ge 3$. (For $\ralg \le 2$ this inequality already followed from the results for $\ran \le 1$.)
+The manuscript also names an earlier result from OpenAI's own release: the October 2026 preprint~\cite{openai-selmer-converse} gives $\ralg = \ran$, with both equal to the corank of the $\ell^\infty$-Selmer group, and finiteness of $\Sha(E/\Q)$, whenever that corank is at most~$1$ for some prime~$\ell$~\bsdsrc{Section~1.2, pp.~2--3}{90-119}.
+
+Why did the classical toolkit stall at $\ran \ge 2$? Heegner points live on modular curves $X_0(N)$ and detect only the \emph{first} derivative $L'(E/K, 1) = L'(E,1)L(E^\chi,1) + L(E,1)L'(E^\chi,1)$ over an imaginary quadratic field $K$. When $\ran(E) \ge 2$, both $L(E,1)$ and $L'(E,1)$ vanish, forcing $L'(E/K,1) = 0$ for every quadratic twist $E^\chi$~\bsdsrc{Section~1.2, pp.~2--3}{90-119}. No general supply of algebraic cycles or Euler systems was known to produce $r \ge 2$ independent rational points from a higher-order central zero, nor even to prove $r_{\mathrm{alg}} \le r_{\mathrm{an}}$ unconditionally when $\ralg \ge 3$. (For $\ralg \le 2$ this inequality already followed from the results for $\ran \le 1$.)
+
+\paragraph{What the December 2026 manuscript adds.}
+The manuscript~\cite{openai-bsd} proves the rank equality $\ralg = \ran$ for every $E/\Q$, and only that; the Lean theorem \code{weakBSD} states the same equality. The refined formula~\eqref{eq:refined-bsd} is left open in general, in particular for $\ran \ge 2$. Two neighbouring preprints of OpenAI bear on it: a companion of December 2026~\cite{openai-sha} claims finiteness of $\Sha(A/K)$ for abelian varieties over number fields, and one of October 2026~\cite{openai-exact-low} claims the exact formula when the $\ell^\infty$-Selmer corank is at most~$1$ for some prime~$\ell$.

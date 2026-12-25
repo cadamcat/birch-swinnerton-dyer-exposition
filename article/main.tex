@@ -75,24 +75,10 @@
 \providecommand{\sourcepath}[1]{}
 \newcommand{\bsdsrc}[2]{\cite[#1]{openai-bsd}\sourcepath{On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026.txt:#2}}
 
-% Epistemic status labels (breakable inline tags to prevent margin overflow)
-\definecolor{epClassicBg}{HTML}{EEF3F8}
-\definecolor{epClassicFg}{HTML}{1D4E89}
-\definecolor{epPaperBg}{HTML}{FDF3E7}
-\definecolor{epPaperFg}{HTML}{9A4B00}
-\definecolor{epLeanBg}{HTML}{EAF6EE}
-\definecolor{epLeanFg}{HTML}{1B6B3A}
-\definecolor{epStatedBg}{HTML}{F3EFFA}
-\definecolor{epStatedFg}{HTML}{5B2C83}
-\definecolor{epInterpBg}{HTML}{F4F4F4}
-\definecolor{epInterpFg}{HTML}{4A4A4A}
-
-\newcommand{\eptag}[2]{{\textcolor{#1}{\footnotesize\textup{[}\textit{#2}\textup{]}}}}
-\newcommand{\epClassical}{\eptag{epClassicFg}{Classical}}
-\newcommand{\epPaper}{\eptag{epPaperFg}{Paper claim}}
-\newcommand{\epProved}{\eptag{epLeanFg}{Proved in Lean (built and axiom-checked)}}
-\newcommand{\epStated}{\eptag{epStatedFg}{Stated in the Lean source}}
-\newcommand{\epInterp}{\eptag{epInterpFg}{Interpretation}}
+% Fill colours of Figure 1
+\definecolor{figInput}{HTML}{EEF3F8}
+\definecolor{figPart}{HTML}{FDF3E7}
+\definecolor{figGoal}{HTML}{EAF6EE}
 
 % Theorem environments
 \theoremstyle{plain}
@@ -156,14 +142,14 @@
   \large An exposition of OpenAI's December 2026 proof, its Lean~4 formalization, and the bridge to MathDB's frozen statement%
 }
 \author{Yao Xu}
-\date{Version 1.0, 24 December 2026}
+\date{Version 1.2, 25 December 2026}
 
 \begin{document}
 \maketitle
 \vspace{-0.8em}
 
 \begin{abstract}
-\noindent On 19 December 2026, OpenAI released an 896-page manuscript claiming a proof of the rank part of the Birch and Swinnerton-Dyer conjecture for every elliptic curve $E/\mathbb{Q}$, together with a Lean~4 formalization establishing \code{WeierstrassCurve.Affine.Rat.weakBSD} in \code{openai/math} (commit \code{25d68c07}). On 23 December 2026, we released a self-contained Lean~4 bridge (\code{birch-swinnerton-dyer-lean4}, v1.0.0) connecting OpenAI's theorem to MathDB's frozen target statement \code{Problem.Target} for problem~\#315850. This exposition presents the mathematical problem, compares every prose and formal statement, walks through the architecture and key ideas of both halves of the December 2026 proof, maps those steps onto OpenAI's Lean~4 library, and records the verification status and open boundaries. Every claim is tagged with an explicit epistemic status distinguishing classical theorems, claims of the manuscript, kernel-checked Lean results, Lean source declarations, and interpretive commentary.
+\noindent On 19 December 2026, OpenAI released an 896-page manuscript claiming a proof of the rank part of the Birch and Swinnerton-Dyer conjecture: for every elliptic curve $E/\mathbb{Q}$, the rank of $E(\mathbb{Q})$ equals the order of vanishing of $L(E,s)$ at $s = 1$. The refined formula for the leading coefficient is left open. With the manuscript came a Lean~4 proof of the rank equality, the theorem \code{WeierstrassCurve.Affine.Rat.weakBSD} in \code{openai/math} (commit \code{25d68c07}). On 23 December 2026 we released a short bridge (\code{birch-swinnerton-dyer-lean4}, v1.0.0) from that theorem to MathDB's frozen statement \code{Problem.Target} for problem~\#315850. We built both theorems, and Lean reports only its three standard axioms for each; when this version was written we knew of no completed independent refereeing of the manuscript. This article presents the problem and its history, compares the prose and formal statements, explains the main ideas of both halves of the proof in words before giving the details, maps the steps of the manuscript onto the Lean library, and records what was checked and what the proof does not cover.
 \end{abstract}
 
 \setcounter{tocdepth}{1}

@@ -7,7 +7,7 @@ Comparing the prose problem, the December 2026 manuscript, OpenAI's Lean formali
 
 MathDB~\#315850~\cite{mathdb-315850} states the rank conjecture of Wiles's Clay problem description~\cite{wiles2006} in its own notation: for every elliptic curve $E/\Q$ with global minimal Weierstrass equation~\eqref{eq:weierstrass} and Hasse--Weil $L$-function~\eqref{eq:lfunction} (entire by modularity), $\ord_{s=1} L(E,s) = \rank E(\Q)$, while separately stating the refined formula~\eqref{eq:refined-bsd} as stronger context.
 
-OpenAI's manuscript~\cite{openai-bsd} states the same rank equality as its main theorem and splits the proof into two independent inequalities~\epPaper:
+OpenAI's manuscript~\cite{openai-bsd} states the same rank equality as its main theorem and splits the proof into two independent inequalities:
 \begin{itemize}
   \item \textbf{Theorem~1.1}~\bsdsrc{Theorem~1.1, p.~1}{46-50}: \emph{For every elliptic curve $E/\Q$, $\rank E(\Q) = \ord_{s=1} L(E,s)$.}
   \item \textbf{Theorem~1.2 (Vanishing from points)}~\bsdsrc{Theorem~1.2, p.~2}{55-60}: \emph{If $E(\Q)$ contains $m \ge 0$ points independent modulo torsion, then $c_j = 0$ for $0 \le j < m$. Thus $\ralg \le \ran$.}
@@ -16,21 +16,21 @@ OpenAI's manuscript~\cite{openai-bsd} states the same rank equality as its main 
 
 \subsection{OpenAI's Lean~4 statements}
 
-In \code{openai/math} (commit \code{25d68c07}), the public comparator challenge file \code{ComparatorChallenges/BSD.lean} defines \code{HasMeromorphicContinuation} and \code{WeakBSD} and states the theorem \code{weakBSD}~\epStated. As a challenge file it intentionally ends in \code{sorry}, and it is not part of our release. Its definitions and theorem statement are identical to those of \code{OAI/NumberTheory/BSD/WeakBSD.lean}, which contains the actual proof (displayed further below):
+In \code{openai/math} (commit \code{25d68c07}), the public comparator challenge file \code{ComparatorChallenges/BSD.lean} defines \code{HasMeromorphicContinuation} and \code{WeakBSD} and states the theorem \code{weakBSD}. As a challenge file it intentionally ends in \code{sorry}, and it is not part of our release. Its definitions and theorem statement are identical to those of \code{OAI/NumberTheory/BSD/WeakBSD.lean}, which contains the actual proof (displayed further below):
 
 \leanextract{openai/math: lean/ComparatorChallenges/BSD.lean (lines 28--60)}{openai_weakbsd_stmt.lean}
 
-Internally, OpenAI proves the stronger proposition \code{OAI.NumberTheory.BSD.MainStatement} (together with \code{Lower}) in \code{OAI/NumberTheory/BSD/Statement.lean} \epStated, assembled from \code{EllipticRank.Upper} and \code{Lower} by \code{OAI.NumberTheory.BSD.of_bounds} \epStated. Here \code{EllipticRank.IsLFunction E L} (in \code{OAI/NumberTheory/EllipticRank/Statement.lean}) requires $L$ to be \emph{entire} (\code{Differentiable ℂ L}) and to equal the Euler product of Mathlib's local polynomials over $\Z_p$ for $\RePart(s) > 3/2$, while \code{EllipticRank.pointRank E} is \code{Module.rank ℤ E.toAffine.Point}~\epStated:
+Internally, OpenAI proves the stronger proposition \code{OAI.NumberTheory.BSD.MainStatement} (together with \code{Lower}) in \code{OAI/NumberTheory/BSD/Statement.lean}, assembled from \code{EllipticRank.Upper} and \code{Lower} by \code{OAI.NumberTheory.BSD.of_bounds}. Here \code{EllipticRank.IsLFunction E L} (in \code{OAI/NumberTheory/EllipticRank/Statement.lean}) requires $L$ to be \emph{entire} (\code{Differentiable ℂ L}) and to equal the Euler product of Mathlib's local polynomials over $\Z_p$ for $\RePart(s) > 3/2$, while \code{EllipticRank.pointRank E} is \code{Module.rank ℤ E.toAffine.Point}:
 
 \leanextract{openai/math: lean/OAI/NumberTheory/BSD/Statement.lean (lines 16--30)}{openai_bsd_statement.lean}
 
 \leanextract{openai/math: lean/OAI/NumberTheory/EllipticRank/Statement.lean (lines 34--46)}{openai_ellipticrank_stmt.lean}
 
-\noindent The final theorem \code{WeierstrassCurve.Affine.Rat.weakBSD} in \code{OAI/NumberTheory/BSD/WeakBSD.lean} unpacks \code{OAI.NumberTheory.BSD.RADCOM.main : MainStatement}, bridges the Euler product to Mathlib's Dirichlet series \code{E.LSeries} via \code{lSeries_eq} (using \code{RankCircuits.LT.modularity}, \code{Atlas.euler}, and \code{EC.LFunction_eq}), and converts the cardinal rank \code{Module.rank ℤ E.Point = (a : Cardinal)} into \code{Module.finrank ℤ E.Point}~\epProved:
+\noindent The final theorem \code{WeierstrassCurve.Affine.Rat.weakBSD} in \code{OAI/NumberTheory/BSD/WeakBSD.lean} unpacks \code{OAI.NumberTheory.BSD.RADCOM.main : MainStatement}, bridges the Euler product to Mathlib's Dirichlet series \code{E.LSeries} via \code{lSeries_eq} (using \code{RankCircuits.LT.modularity}, \code{Atlas.euler}, and \code{EC.LFunction_eq}), and converts the cardinal rank \code{Module.rank ℤ E.Point = (a : Cardinal)} into \code{Module.finrank ℤ E.Point}:
 
 \leanextract{openai/math: lean/OAI/NumberTheory/BSD/WeakBSD.lean (lines 94--105)}{openai_weakbsd_proof.lean}
 
-Two features of OpenAI's \code{weakBSD} distinguish it from the prose statement~\epInterp:
+Two features of OpenAI's \code{weakBSD} distinguish it from the prose statement:
 \begin{enumerate}
   \item \textbf{Existence of continuation is proved.} The theorem outputs \code{∃ L, HasMeromorphicContinuation E L ∧ ...}, and its proof supplies the unique \emph{entire} continuation via modularity (\code{RankCircuits.LT.modularity}).
   \item \textbf{No Mordell--Weil finite-generation hypothesis is assumed or proved.} OpenAI states the rank using \code{Module.finrank ℤ E.Point} without \code{[AddGroup.FG E.Point]}. Internally, \code{MainStatement} proves \code{Module.rank ℤ E.Point = (a : Cardinal)} for a natural number $a$, certifying that every $\Z$-linearly independent subset of $E(\Q)$ has size at most $a$ and yielding \code{Module.finrank ℤ E.Point = a} via \code{Module.finrank_eq_of_rank_eq}. Finite $\Z$-rank is strictly weaker than finite generation (e.g., $\Q$ has $\Z$-rank~$1$ without being finitely generated); under classical Mordell--Weil, \code{Module.finrank ℤ E.Point} coincides with the rank of the free quotient.
@@ -38,7 +38,7 @@ Two features of OpenAI's \code{weakBSD} distinguish it from the prose statement~
 
 \subsection{MathDB's frozen Lean target}
 
-MathDB~\#315850 carries a separate frozen Lean~4 obligation in \code{mathdb-lean/problems} (commit \code{a112aa39}, \code{problems/315850}), whose definitions follow \code{formal-conjectures}~\cite{xu-bsd-lean4}. Because MathDB does not run automatic checking for this problem, our release \code{birch-swinnerton-dyer-lean4} (v1.0.0) carries byte-identical copies of \code{FtpEvalBench/ABirchSwinnertonDyer.lean} (module hash \code{2192dd78cbab14b0}) and \code{Challenge.lean}, whose \code{sorry} is again intentional~\epStated:
+MathDB~\#315850 carries a separate frozen Lean~4 obligation in \code{mathdb-lean/problems} (commit \code{a112aa39}, \code{problems/315850}), whose definitions follow \code{formal-conjectures}~\cite{xu-bsd-lean4}. MathDB did not check this problem automatically at the time (see Section~\ref{sec:status}), so our release \code{birch-swinnerton-dyer-lean4} (v1.0.0) carries byte-identical copies of \code{FtpEvalBench/ABirchSwinnertonDyer.lean} (module hash \code{2192dd78cbab14b0}) and \code{Challenge.lean}, whose \code{sorry} is again intentional:
 
 \leanextract{birch-swinnerton-dyer-lean4: FtpEvalBench/ABirchSwinnertonDyer.lean (lines 47--63)}{mathdb_target.lean}
 
@@ -46,19 +46,19 @@ MathDB~\#315850 carries a separate frozen Lean~4 obligation in \code{mathdb-lean
 
 \subsection{Our Lean~4 bridge: closing the two differences}
 
-Comparing \code{WeierstrassCurve.Affine.Rat.weakBSD} with \code{Problem.Target} (\code{Problem.Weak ℚ}) reveals exactly two formal mismatches~\cite{xu-bsd-lean4} \epInterp:
+Comparing \code{WeierstrassCurve.Affine.Rat.weakBSD} with \code{Problem.Target} (\code{Problem.Weak ℚ}) reveals exactly two formal mismatches~\cite{xu-bsd-lean4}:
 \begin{enumerate}
   \item \textbf{Existential versus universal continuation.} OpenAI's \code{weakBSD} gives \emph{one} meromorphic continuation $L_0$ of \code{E.LSeries} whose meromorphic order at $s = 1$ equals \code{Module.finrank ℤ E.Point}. MathDB's \code{Problem.Weak ℚ} quantifies universally over \emph{every} meromorphic continuation $L$ of \code{E.LSeries} (note that \code{Problem.Target} alone does not assert that a continuation exists, though our proof derives it from OpenAI's existential theorem).
   \item \textbf{\code{Module.finrank ℤ} versus \code{AddCommGroup.freeRank}.} OpenAI uses \code{Module.finrank ℤ E.Point}, whereas MathDB uses \code{AddCommGroup.freeRank E.toAffine.Point} (defined in Mathlib as the minimal generator count \code{AddGroup.rank} of $G/\operatorname{tors}(G)$) under the explicit Mordell--Weil hypothesis \code{[AddGroup.FG E.toAffine.Point]}.
 \end{enumerate}
 
-Our bridge in \code{BSDBridge/Lemmas.lean} (97 lines, importing \code{Mathlib} alone) closes both differences~\epStated:
+Our bridge in \code{BSDBridge/Lemmas.lean} (97 lines, importing \code{Mathlib} alone) closes both differences:
 \begin{itemize}
   \item \textbf{Uniqueness of meromorphic continuation (\code{BSDBridge.eventuallyEq_of_eqOn_halfPlane}).} If $f, g : \C \to \C$ are meromorphic on $\C$ and agree on $\{\RePart(s) > \sigma\}$, then $f - g$ is meromorphic and vanishes on a neighbourhood of $\sigma + 1$, hence has meromorphic order $\top$ there. By the identity principle for meromorphic functions on $\C$ (\code{exists_meromorphicOrderAt_ne_top_iff_forall}), $f - g$ has order $\top$ at every $x \in \C$, so $f =^{\mathrm{f}} g$ on a punctured neighbourhood $\mathcal{N}_{\neq}(1)$ and \code{meromorphicOrderAt L 1 = meromorphicOrderAt L₀ 1}.
   \item \textbf{Agreement of rank definitions (\code{BSDBridge.freeRank_eq_finrank}).} For any finitely generated torsion-free abelian group $Q$, \code{BSDBridge.addGroupRank_eq_finrank} proves \code{AddGroup.rank Q = Module.finrank ℤ Q}: a finite $\Z$-basis (\code{Module.free_of_finite_type_torsion_free'}) gives $\le$, while a minimal generating set spans $Q$ over $\Z$ and gives $\ge$. Next, \code{BSDBridge.finrank_quotient_addTorsion} proves \code{Module.finrank ℤ (G / AddCommGroup.torsion G) = Module.finrank ℤ G} via \code{finrank_quotient_eq_of_le_torsion}. Composing the two yields \code{AddCommGroup.freeRank G = Module.finrank ℤ G} whenever \code{[AddGroup.FG G]}.
 \end{itemize}
 
-The bridge lemmas in \code{BSDBridge/Lemmas.lean}, the single OpenAI import in \code{BSDBridge/WeakBSD.lean}, and the final target proof in \code{Submission.lean} are extracted verbatim below. The bridge lemmas are~\epStated, and \code{Submission.solution} is~\epProved:
+The bridge lemmas in \code{BSDBridge/Lemmas.lean}, the single OpenAI import in \code{BSDBridge/WeakBSD.lean}, and the final target proof in \code{Submission.lean} are extracted verbatim below. \code{Submission.solution} is the final theorem, whose axioms we printed (Table~\ref{tab:verification}):
 
 \leanextract{birch-swinnerton-dyer-lean4: BSDBridge/Lemmas.lean (lines 22--36)}{bridge_meromorphic_unique.lean}
 
@@ -82,15 +82,15 @@ Table~\ref{tab:correspondence} places all five formulations side by side so that
 \midrule
 MathDB~\#315850 prose~\cite{mathdb-315850} / Clay~\cite{wiles2006} & Any elliptic curve $E/\Q$; global minimal Weierstrass equation in MathDB & Euler product~\eqref{eq:lfunction}; entire by modularity (bad factors omitted in Wiles; order unchanged) & $\ralg$ in $E(\Q) \cong \Z^{\ralg} \oplus E(\Q)_{\mathrm{tors}}$ & Assumed (classical) & Problem statement; refined formula~\eqref{eq:refined-bsd} stated separately and left open. \\
 \addlinespace[3pt]
-OpenAI manuscript Thm.~1.1~\bsdsrc{Theorem~1.1, p.~1}{46-50} & Any elliptic curve $E/\Q$ & Hasse--Weil Euler product~\eqref{eq:lfunction}; entire via modularity~\cite{wiles1995,bcdt2001} & $\rank E(\Q) = \ralg$ (independent points mod torsion) & Invoked (classical) & \epPaper; proves $\ralg \le \ran$ (Thm.~1.2) and $\ran \le \ralg$ (Thm.~1.3); leaves~\eqref{eq:refined-bsd} open. \\
+OpenAI manuscript Thm.~1.1~\bsdsrc{Theorem~1.1, p.~1}{46-50} & Any elliptic curve $E/\Q$ & Hasse--Weil Euler product~\eqref{eq:lfunction}; entire via modularity~\cite{wiles1995,bcdt2001} & $\rank E(\Q) = \ralg$ (independent points mod torsion) & Invoked (classical) & Main theorem of the manuscript, from $\ralg \le \ran$ (Thm.~1.2) and $\ran \le \ralg$ (Thm.~1.3); leaves~\eqref{eq:refined-bsd} open. \\
 \addlinespace[3pt]
-OpenAI internal \code{MainStatement} (\code{BSD/Statement.lean}) & \code{WeierstrassCurve ℚ} with \code{IsElliptic} & $\exists!\,L$ entire (\code{IsLFunction}) matching local Euler product for $\RePart(s) > 3/2$ & \code{Module.rank ℤ E.toAffine.Point} $= (a : \mathrm{Cardinal})$ & Not assumed; proves finite $\Z$-rank & Proved by \code{RADCOM.main} \epStated. \code{EllipticRH} and \code{Modularity} are not part of it; they are separate theorems in its import cone (\code{EllipticRank.arithmetic}, \code{RankCircuits.LT.modularity}). \\
+OpenAI internal \code{MainStatement} (\code{BSD/Statement.lean}) & \code{WeierstrassCurve ℚ} with \code{IsElliptic} & $\exists!\,L$ entire (\code{IsLFunction}) matching local Euler product for $\RePart(s) > 3/2$ & \code{Module.rank ℤ E.toAffine.Point} $= (a : \mathrm{Cardinal})$ & Not assumed; proves finite $\Z$-rank & Proved in the Lean source by \code{RADCOM.main}. \code{EllipticRH} and \code{Modularity} are not part of it; they are separate theorems in its import cone (\code{EllipticRank.arithmetic}, \code{RankCircuits.LT.modularity}). \\
 \addlinespace[3pt]
-OpenAI public \code{weakBSD} (\code{BSD/WeakBSD.lean}) & \code{WeierstrassCurve.Affine ℚ} with \code{[IsElliptic]} & $\exists\,L$ meromorphic agreeing with Mathlib \code{E.LSeries} on $\RePart(s) > 3/2$ & \code{Module.finrank ℤ E.Point} & Not assumed; proved from \code{MainStatement} & \epProved; matches \code{ComparatorChallenges/BSD.lean}; axioms \code{[propext, Classical.choice, Quot.sound]}. \\
+OpenAI public \code{weakBSD} (\code{BSD/WeakBSD.lean}) & \code{WeierstrassCurve.Affine ℚ} with \code{[IsElliptic]} & $\exists\,L$ meromorphic agreeing with Mathlib \code{E.LSeries} on $\RePart(s) > 3/2$ & \code{Module.finrank ℤ E.Point} & Not assumed; proved from \code{MainStatement} & Proved in Lean by OpenAI, built by us; matches \code{ComparatorChallenges/BSD.lean}; axioms \code{[propext, Classical.choice, Quot.sound]}. \\
 \addlinespace[3pt]
-MathDB frozen \code{Problem.Target} \& \code{Submission.solution}~\cite{xu-bsd-lean4} & \code{WeierstrassCurve ℚ} with \code{[IsElliptic]} & $\forall\,L$ meromorphic agreeing with Mathlib \code{E.LSeries} on $\RePart(s) > 3/2$; existence not asserted & \code{AddCommGroup.freeRank E.toAffine.Point} & Explicit hypothesis \code{[AddGroup.FG]} & \epProved{} via \code{BSDBridge/}; byte-identical to MathDB \code{a112aa39}; does not prove~\eqref{eq:refined-bsd}. \\
+MathDB frozen \code{Problem.Target} \& \code{Submission.solution}~\cite{xu-bsd-lean4} & \code{WeierstrassCurve ℚ} with \code{[IsElliptic]} & $\forall\,L$ meromorphic agreeing with Mathlib \code{E.LSeries} on $\RePart(s) > 3/2$; existence not asserted & \code{AddCommGroup.freeRank E.toAffine.Point} & Explicit hypothesis \code{[AddGroup.FG]} & Proved in Lean by us from \code{weakBSD} via \code{BSDBridge/}; same three axioms; statement byte-identical to MathDB \code{a112aa39}; does not prove~\eqref{eq:refined-bsd}. \\
 \bottomrule
 \end{tabularx}
-\caption{Exact correspondence across prose and Lean~4 formulations of weak BSD over $\Q$ \epInterp.}
+\caption{Exact correspondence across prose and Lean~4 formulations of weak BSD over $\Q$.}
 \label{tab:correspondence}
 \end{table}

@@ -1,19 +1,19 @@
 \section{Architecture of the December 2026 proof and its dependencies}
 \label{sec:proof-overview}
 
-Before descending into the technical machinery of Parts~I and~II, we explain the single geometric principle that drives both halves of OpenAI's manuscript~\cite{openai-bsd} and chart the external dependencies that feed into the proof. All claims about the new proof in this section are \epPaper{} (with explanatory analogies marked \epInterp{} and classical geometric facts marked \epClassical).
+Before descending into the technical machinery of Parts~I and~II, we explain the single geometric principle that drives both halves of OpenAI's manuscript~\cite{openai-bsd} and chart the external dependencies that feed into the proof.
 
 \subsection{The geometric prototype: point counts as codimensions on $C \times C$}
 
-How can the point counts $\#E(\F_p)$ at finite primes reveal the number of linearly independent rational points in the Euclidean lattice $E(\Q) \otimes \R$? The starting point in Section~1.3 of the manuscript is an intersection-theoretic analogy over function fields~\bsdsrc{Section~1.3, p.~3}{120-131} \epInterp. Over a smooth base curve $B/\F_q$, a rational point of an elliptic curve over $\F_q(B)$ becomes a section $B \to S$ of an elliptic surface $S \to B$, and linear independence of divisor classes is detected by the nondegeneracy of a Gram matrix of intersection numbers. Meanwhile, for a single curve $C = E_{\F_p}$ over a finite field, the point count $\#C(\F_{p^j})$ is the intersection number $\Gamma_0 \cdot \Gamma_j$ on $C \times C$ of the diagonal $\Gamma_0$ and the graph $\Gamma_j$ of the $j$-th power of Frobenius $F^j$~\epClassical.
+How can the point counts $\#E(\F_p)$ at finite primes reveal the number of linearly independent rational points in the Euclidean lattice $E(\Q) \otimes \R$? The starting point in Section~1.3 of the manuscript is an intersection-theoretic analogy over function fields~\bsdsrc{Section~1.3, p.~3}{120-131}. Over a smooth base curve $B/\F_q$, a rational point of an elliptic curve over $\F_q(B)$ becomes a section $B \to S$ of an elliptic surface $S \to B$, and linear independence of divisor classes is detected by the nondegeneracy of a Gram matrix of intersection numbers. Meanwhile, for a single curve $C = E_{\F_p}$ over a finite field, the point count $\#C(\F_{p^j})$ is the intersection number $\Gamma_0 \cdot \Gamma_j$ on $C \times C$ of the diagonal $\Gamma_0$ and the graph $\Gamma_j$ of the $j$-th power of Frobenius $F^j$. Weil had used positivity for such correspondences on $C \times C$ to bound Frobenius traces~\cite{weil1948}, as the manuscript recalls~\bsdsrc{Section~1.3.1, p.~5}{213-260}.
 
-Subtracting the vertical and horizontal fiber components $V = \{O\} \times C$ and $H = C \times \{O\}$ from both graphs yields classes orthogonal to both fibers whose intersection number is literally minus the Frobenius power trace~\bsdsrc{Example~1.5, p.~5}{218-235} \epClassical:
+Subtracting the vertical and horizontal fiber components $V = \{O\} \times C$ and $H = C \times \{O\}$ from both graphs yields classes orthogonal to both fibers whose intersection number is literally minus the Frobenius power trace~\bsdsrc{Example~1.5, p.~5}{218-235}:
 \[
   (\Gamma_0 - H - V) \cdot (\Gamma_j - p^j H - V) = \#C(\F_{p^j}) - 1 - p^j = -A(p^j),
 \]
 where $A(p^j) = p^j + 1 - \#C(\F_{p^j})$ (so $A(p) = a_p$, and $-A(p^j)\log p$ is the coefficient of $p^{-js}$ in $L'(E,s)/L(E,s)$).
 
-The crucial bridge from geometry to arithmetic is to rewrite intersection numbers as \emph{codimensions of joint restriction maps}~\bsdsrc{Example~1.4, p.~3}{132-155} \epClassical. On a smooth projective surface $S$, if two curves $C_1, C_2$ meet transversely, sections of a sufficiently ample line bundle $\mathcal{L}$ restrict surjectively to $C_1$ and $C_2$ separately, while sections $(s_1, s_2)$ glue on $C_1 \cup C_2$ precisely when $s_1(z) = s_2(z)$ at every $z \in C_1 \cap C_2$; hence the joint restriction map has codimension $C_1 \cdot C_2$. Applied to $C \times C$ over the second factor with a line bundle $\mathcal{L}$ of degree $\ge 3$ on $C$, joint evaluation
+The crucial bridge from geometry to arithmetic is to rewrite intersection numbers as \emph{codimensions of joint restriction maps}~\bsdsrc{Example~1.4, p.~3}{132-155}. On a smooth projective surface $S$, if two curves $C_1, C_2$ meet transversely, sections of a sufficiently ample line bundle $\mathcal{L}$ restrict surjectively to $C_1$ and $C_2$ separately, while sections $(s_1, s_2)$ glue on $C_1 \cup C_2$ precisely when $s_1(z) = s_2(z)$ at every $z \in C_1 \cap C_2$; hence the joint restriction map has codimension $C_1 \cdot C_2$. Applied to $C \times C$ over the second factor with a line bundle $\mathcal{L}$ of degree $\ge 3$ on $C$, joint evaluation
 \[
   H^0(C, \mathcal{L}) \longrightarrow \mathcal{L}_Y \oplus \mathcal{L}_{F^j Y},
   \qquad f \longmapsto \bigl(f(Y),\, f(F^j Y)\bigr)
@@ -22,7 +22,7 @@ is surjective when $Y \neq F^j Y$ and drops rank by~$1$ at each $\F_{p^j}$-fixed
 
 \subsection{From explicit formula to synthetic arithmetic intersections}
 
-The obstacle in arithmetic is that the Frobenius graphs $\Gamma_j$ at distinct primes $p$ live on completely different surfaces $E_{\F_p} \times E_{\F_p}$~\epInterp. The manuscript overcomes this by importing a \emph{synthetic arithmetic intersection theory} from the companion papers~\cite{openai-rh-ec,openai-sha,openai-atg,openai-sac} \epPaper. In this framework:
+The obstacle in arithmetic, as the manuscript points out, is that the Frobenius graphs $\Gamma_j$ at distinct primes $p$ lie on different surfaces $E_{\F_p} \times E_{\F_p}$~\bsdsrc{Section~1.3, p.~3}{120-158}. It overcomes this by importing a \emph{synthetic arithmetic intersection theory} from the companion papers~\cite{openai-rh-ec,openai-sha,openai-atg,openai-sac}. In this framework:
 \begin{itemize}
   \item A single neutral arithmetic bundle of \emph{sections} plays the role of $H^0(C, \mathcal{L})$ across all primes simultaneously.
   \item Continuous real \emph{frequencies} $s = e^x > 0$ play the role of Frobenius graph degrees $p^i$; a pair of frequencies $(s, p^j s)$ separated by logarithmic lag $j\log p$ plays the role of $(\Gamma_i, \Gamma_{i+j})$.
@@ -30,7 +30,7 @@ The obstacle in arithmetic is that the Frobenius graphs $\Gamma_j$ at distinct p
   \item Agreement at an intersection point modulo~$p$ becomes a \emph{common quotient} of two evaluation maps at a place above $p$~\bsdsrc{Definition~1.6, p.~6}{290-298}: two evaluation maps with the same source map onto identified quotients of their targets, so imposing both local conditions simultaneously saves the length of that common quotient compared with imposing them independently (just as the congruences $p \mid x$ and $p \mid x+py$ on $\Z^2$ each cost $\log p$ separately, but together still cost only $\log p$~\bsdsrc{Example~3.2, p.~22}{1100-1110}).
 \end{itemize}
 
-Which weighted sum of the prime-power traces $A(p^j)$ extracts the analytic rank $\ran$? Under the Riemann hypothesis for $L(E,s)$ (proved in the companion paper~\cite{openai-rh-ec} \epPaper), the explicit formula with Fej\'er / triangular weight $L - j\log p$ gives, as $L \to \infty$,
+Which weighted sum of the prime-power traces $A(p^j)$ extracts the analytic rank $\ran$? Under the Riemann hypothesis for $L(E,s)$ (proved in the companion paper~\cite{openai-rh-ec}), the explicit formula with Fej\'er / triangular weight $L - j\log p$ gives, as $L \to \infty$,
 \begin{equation}\label{eq:explicit-TL}
   T_L := -\frac{2}{L^2} \sum_{\substack{p \nmid N,\, j \ge 1 \\ p^j < e^L}} (L - j\log p)\frac{A(p^j)\log p}{p^j}
   = \ran + O_E(L^{-1}),
@@ -39,7 +39,13 @@ a classical conditional identity of Mestre and Bober~\cite{mestre1982,bober2013}
 
 \subsection{The two-sided proof strategy and companion dependencies}
 
-Both inequalities of Theorem~1.1 are proved by comparing arithmetic degrees (heights) and ranks of subspaces cut out by vanishing conditions in these synthetic restriction systems, but the two halves operate in opposite directions \epInterp:
+Both inequalities of Theorem~1.1 are proved by comparing arithmetic degrees (heights) and ranks of subspaces cut out by vanishing conditions in these synthetic restriction systems, but the two halves operate in opposite directions.
+
+The manuscript describes the first half with a plane cubic~\bsdsrc{Section~1.3, pp.~3--4}{120-209}. The linear forms $aX + bY + cZ$ that vanish at a rational point $Q$ of $E$ form a plane in the three-dimensional space of coefficients $(a,b,c)$. Translation by a rational point $P_i$ moves the condition from $Q$ to $Q + P_i$. The new plane has the same dimension, but it can have a different arithmetic height. The argument moves many such conditions at once and asks by how much their total height can decrease. Let $m$ be the number of independent points. From above, the decrease is at most $m + Q$: each independent direction contributes one, and $Q$ is the correction for pairs of local conditions that agree modulo a prime. From below, if an extra copy of each subspace is kept, the decrease is at least $2m$. Hence $Q \ge m$. The mean of $Q$ has the same limit as a weighted point count, and by the explicit formula this limit is $\ran$.
+
+The second half has no points to start from. The manuscript asks: ``Can we first detect $r$ independent directions of translation and then recover the points?''~\bsdsrc{Section~1.3, pp.~3--4}{120-209}. It finds the directions by counting sections in two variables. Vanishing along a graph ties the two variables together, and this costs more sections than vanishing of the same degrees in each variable separately. In the arithmetic analogue, varying the conditions in proportion to a parameter $t$, with both degrees fixed, gives a loss that tends to $rt^2$. One coefficient $r$ is not yet $r$ directions, but varying two conditions together produces cross terms, hence inner products, and the ranks of the resulting Gram matrices give $r$ orthogonal directions. A rational point is then recovered from each direction, and orthogonality shows that the points are independent modulo torsion.
+
+In more detail:
 \begin{itemize}
   \item \textbf{Part~I ($\ralg \le \ran$, Chapters~2--7):} Given $\ralg$ independent rational points, translate flags of vanishing conditions along orthonormal directions of $E(\Q) \otimes \R$ over $N$ rounds and an array of frequency slots. Estimating the same total decrease in penalized height $W$ first along rows (using an extra \emph{auxiliary storage register} and the canonical height pairing) and then down columns (comparing local slot flags against a single global flag on sections, accounting for common-quotient savings $Q$) produces $2\ralg \le W \le \ralg + Q$ to leading order, hence $\liminf_{L\to\infty}\inf Q \ge \ralg$. Averaging $Q$ over random subdivisions and origins cancels trace-zero oscillations and yields $\mathbb{E}[Q] \to \lim_{L\to\infty} T_L = \ran$.
   \item \textbf{Part~II ($\ran \le \ralg$, Chapters~8--15):} Assume $\ran > 0$. Attach Frobenius phases $\gamma$ in a compact group $G$ (unit quaternions, or the normalizer of a circle in the CM case) to restrictions and vary vanishing profiles in a direction $q \in \HH$ while keeping scalar degrees fixed. The excess degree (energy) of the evaluation kernel equals $\ran |q|^2 + o(1)$ by~\cite[Theorem~11.4]{openai-rh-ec}. Coupling multiple variables turns this quadratic excess into a determinantal volume formula, whose second variations produce random real Gram matrices of rank $4\ran$ (certified via second-moment eigenvalue concentration). Cocycle splitting and the algebra isomorphism $\HH \otimes_{\R} \HH^{\mathrm{op}} \cong M_4(\R)$ extract $\ran$ orthonormal, Frobenius-compatible real translation directions on $E$. Using flag packing from~\cite{openai-sha} to locate a local return at one prime~$p$ and Frobenius comparisons at infinitely many second primes~$q$, Chapter~15 forces each direction to concentrate on dual jets at a unique algebraic point $P_i \in E(\overline{\Q})$, proves $P_i \in E(\Q)$ by an ideal-counting contradiction, and rules out integral relations $\sum v_i P_i = O$ by completing the square in the joint slope formula.
@@ -50,9 +56,9 @@ Both inequalities of Theorem~1.1 are proved by comparing arithmetic degrees (hei
 \begin{tikzpicture}[
   font=\footnotesize,
   box/.style={draw=black!65, rounded corners=2pt, align=center, inner sep=4pt, minimum height=9mm},
-  comp/.style={box, fill=epClassicBg},
-  core/.style={box, fill=epPaperBg},
-  fin/.style={box, fill=epLeanBg, thick},
+  comp/.style={box, fill=figInput},
+  core/.style={box, fill=figPart},
+  fin/.style={box, fill=figGoal, thick},
   arr/.style={-{Latex[length=2.2mm]}, semithick, draw=black!75},
   darr/.style={-{Latex[length=2.2mm]}, semithick, dashed, draw=black!55}
 ]
@@ -69,7 +75,7 @@ Both inequalities of Theorem~1.1 are proved by comparing arithmetic degrees (hei
 
   \draw[arr] (atg) -- (rh);
   \draw[arr] (erh) -- (rh);
-  \draw[arr] (atg.south east) to[out=-18,in=165] (sha.west);
+  \draw[arr] (atg.north) to[out=22,in=158] (sha.north);
   \draw[arr] (rh) -- (p1);
   \draw[arr] (rh.south east) -- (p2.north west);
   \draw[arr] (sha.south west) to[out=-135,in=35] (p1.north east);
@@ -77,8 +83,8 @@ Both inequalities of Theorem~1.1 are proved by comparing arithmetic degrees (hei
   \draw[arr] (p1) -- (thm);
   \draw[arr] (p2) -- (thm);
 \end{tikzpicture}
-\caption{Logical dependencies of the December 2026 manuscript~\cite{openai-bsd} \epPaper. Neither Part~I nor Part~II uses finiteness of $\Sha(E/\Q)$~\bsdsrc{Section~1.3.3, pp.~8--11}{415-570};~\cite{openai-sha} enters Theorem~1.1 through its arithmetic restriction constructions, its calculus of flags and bundles, and its interpolation and packing theorems, while $\#\Sha < \infty$ enters only in Corollary~16.5 for Selmer coranks. (In the Lean formalization, Part~I and elliptic RH are proved together via \texttt{HW.Radial}; see Section~\ref{sec:lean-map}.)}
+\caption{Logical dependencies of the December 2026 manuscript~\cite{openai-bsd}. Finiteness of $\Sha$ enters only in Corollary~16.5, for Selmer coranks. (In the Lean formalization, Part~I and elliptic RH are proved together via \texttt{HW.Radial}; see Section~\ref{sec:lean-map}.)}
 \label{fig:dependencies}
 \end{figure}
 
-Figure~\ref{fig:dependencies} highlights an essential architectural fact confirmed in both the manuscript~\bsdsrc{Section~1.3.3, pp.~8--11}{415-570} and the Lean import graph (Section~\ref{sec:lean-map}): \textbf{neither inequality in Theorem~1.1 assumes or uses finiteness of the Tate--Shafarevich group $\Sha(E/\Q)$}. The companion paper~\cite{openai-sha} is nevertheless a substantial input, above all to Part~I. It supplies the arithmetic constructions behind simultaneous restriction~\bsdsrc{Chapter~3, p.~21}{1053-1062}, which Part~I extends to internal number fields~\bsdsrc{Section~3.4, p.~50}{2557-2562}, the calculus of flags and bundles used throughout Chapters~3--7 (\cite[Sections~7.3 and~7.5]{openai-sha}; see for instance~\bsdsrc{Section~7.2.1, p.~419}{21568-21571}), and simultaneous interpolation and packing (\cite[Theorems~17.5 and~18.5]{openai-sha}). Part~II takes from it mainly the packing theorem for flags (\cite[Theorem~4.4]{openai-sha}). The companion paper~\cite{openai-rh-ec} supplies the elliptic Riemann hypothesis, the explicit-formula estimates, and the arithmetic restriction families with Frobenius phases (cited throughout Part~II with the prefix~\texttt{I}). Classical modularity~\cite{wiles1995,bcdt2001}, Sato--Tate equidistribution~\cite{blght2011}, and Elkies's theorem on infinitely many supersingular primes~\cite{elkies1987} also play concrete structural roles in Part~I.
+Figure~\ref{fig:dependencies} shows a fact confirmed in both the manuscript~\bsdsrc{Section~1.3.3, pp.~8--11}{415-570} and the Lean import graph (Section~\ref{sec:lean-map}): \textbf{neither inequality in Theorem~1.1 assumes or uses finiteness of the Tate--Shafarevich group $\Sha(E/\Q)$}. The companion paper~\cite{openai-sha} is nevertheless a substantial input, above all to Part~I. It supplies the arithmetic constructions behind simultaneous restriction~\bsdsrc{Chapter~3, p.~21}{1053-1062}, which Part~I extends to internal number fields~\bsdsrc{Section~3.4, p.~50}{2557-2562}, the calculus of flags and bundles used throughout Chapters~3--7 (\cite[Sections~7.3 and~7.5]{openai-sha}; see for instance~\bsdsrc{Section~7.2.1, p.~419}{21568-21571}), and simultaneous interpolation and packing (\cite[Theorems~17.5 and~18.5]{openai-sha}). Part~II takes from it mainly the packing theorem for flags (\cite[Theorem~4.4]{openai-sha}). The companion paper~\cite{openai-rh-ec} supplies the elliptic Riemann hypothesis, the explicit-formula estimates, and the arithmetic restriction families with Frobenius phases (cited throughout Part~II with the prefix~\texttt{I}). Classical modularity~\cite{wiles1995,bcdt2001}, Sato--Tate equidistribution~\cite{blght2011}, and Elkies's theorem on infinitely many supersingular primes~\cite{elkies1987} also play concrete structural roles in Part~I.

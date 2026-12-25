@@ -5,18 +5,22 @@ An exposition of OpenAI's December 2026 manuscript claiming the rank part of the
 [Read the article (PDF)](https://github.com/cadamcat/birch-swinnerton-dyer-exposition/releases/latest/download/birch-swinnerton-dyer-exposition-article.pdf) · [MathDB problem #315850](https://mathdb.com/p/315850) · [Our Lean proof](https://github.com/cadamcat/birch-swinnerton-dyer-lean4)
 
 - Author: Yao Xu.
-- Version: v1.0.0.
-- Date: 24 December 2026.
+- Version: v1.2.0.
+- Date: 25 December 2026.
 
-## Status of each part
+## Status
 
-- **Paper claim:** *On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over ℚ* (OpenAI, 19 December 2026) proves that the rank of E(ℚ) equals the order of vanishing of L(E, s) at s = 1 for every elliptic curve E over ℚ. The refined leading-term formula is not claimed. The manuscript has not been refereed.
-- **Lean, built by us:** in [cadamcat/birch-swinnerton-dyer-lean4](https://github.com/cadamcat/birch-swinnerton-dyer-lean4) (v1.0.0) we built MathDB's frozen statement for this problem from OpenAI's theorem `WeierstrassCurve.Affine.Rat.weakBSD` (openai/math at commit `25d68c07`, Lean v4.34.1) through a short bridge; `#print axioms` for the final theorem and for `weakBSD` gives only `propext`, `Classical.choice` and `Quot.sound`, and MathDB's statement with `sorry` reports `sorryAx`. MathDB does not run automatic verification for this problem.
-- **Not established here:** independent refereeing of the manuscript.
+OpenAI's manuscript, *On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over ℚ* (19 December 2026), claims that for every elliptic curve E over ℚ the rank of E(ℚ) equals the order of vanishing of L(E, s) at s = 1; it does not claim the refined leading-term formula. In [cadamcat/birch-swinnerton-dyer-lean4](https://github.com/cadamcat/birch-swinnerton-dyer-lean4) (v1.0.0) we built OpenAI's Lean theorem `WeierstrassCurve.Affine.Rat.weakBSD` (openai/math at commit `25d68c07`, Lean v4.34.1) and, through a short bridge, MathDB's frozen statement for this problem. For both theorems `#print axioms` gives only `propext`, `Classical.choice` and `Quot.sound`; for MathDB's statement with `sorry` it reports `sorryAx`. This check is ours: MathDB did not check the problem automatically when we released the bridge (23 December 2026). When this version was written, we knew of no completed independent refereeing of the manuscript, and this exposition has not been peer reviewed.
 
-Every paragraph of the article carries one of five labels: **Classical** (established literature, cited), **Paper claim** (asserted in the manuscript, with section and page), **Proved in Lean (built and axiom-checked)** (only the theorems we built and checked), **Stated in the Lean source** (read from the pinned source), and **Interpretation** (our explanation or comparison).
+The mathematics and the main formal proof are OpenAI's. Our contribution is the explanation, the comparison of the MathDB, manuscript and Lean statements, the map from the manuscript to the Lean declarations, and the Lean bridge. Developed with AI assistance.
 
-This exposition has not been peer reviewed. Our contribution is the explanation, the comparison of the MathDB, manuscript and Lean statements, the map from the manuscript to the Lean declarations, and the Lean bridge it describes. The mathematics and the main formal proof are OpenAI's. Developed with AI assistance.
+## Changes in v1.2.0
+
+- The label attached to each claim is gone; the text says in the sentence itself where a statement comes from. What is claimed and what was checked is stated once in Section 1, with the details in Section 8.
+- The hard steps are introduced in words: Sections 4.3, 5.1–5.4 and 6.1–6.4 each begin with a short account of the idea, taken from the manuscript and cited by section and page.
+- The scope of the December 2026 result now follows the history in Section 2, and the note on what else OpenAI's Lean release covers is in Section 8.
+- Added credits: OpenAI's preprint on the Selmer converse (October 2026), Weil's use of positivity on C × C, Coates and Wiles for one direction of Tunnell's criterion, and Stein for the stopping rule in the algorithm of Chapter 16.
+- The version number skips 1.1 to stay in step with our other expositions.
 
 ## Sources
 
